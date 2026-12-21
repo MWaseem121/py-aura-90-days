@@ -876,3 +876,6 @@ footer a { color: var(--accent-cyan); }
   .graph-row { grid-template-columns: 92px 1fr 78px; font-size: 0.78rem; }
   .activity-label { display: none; }
 }
+
+.bridge-banner { background: linear-gradient(90deg, rgba(245,158,11,0.20), rgba(8,145,178,0.14)); }
+.reminder-tools select { padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font-size: 0.95rem; }
