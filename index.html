@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Py-Aura — 60-Day Python Course with Videos, Problems & Solutions | Urdu + English</title>
-  <meta name="description" content="Py-Aura is a free 60-day Python learning app for students: Urdu video lessons, a real problem to solve every day, an in-browser Python IDE, quizzes, projects and a completion certificate." />
+  <meta name="description" content="Py-Aura is a free 60-day Python course in three levels — Py-Aura for Beginners, Intermediate and Advanced: Urdu video lessons, 12 problems a day, lesson polls, mini projects, graphs and locked sequential lessons." />
   <meta property="og:title" content="Py-Aura — Learn Python in 60 Days" />
   <meta property="og:description" content="Watch the video, solve the problem, run real Python in your browser. Urdu + English, free for students." />
   <meta property="og:type" content="website" />
@@ -51,7 +51,7 @@
         <div>
           <div class="badge-live">● VIDEO + PROBLEM + SOLVE — ہر دن ویڈیو، مسئلہ اور حل</div>
           <h2>Watch. Solve. Build with Python.</h2>
-          <p>A free 60-day Python course for students. Every day: watch the Urdu video segment, understand the example, solve three real problems in the built-in Python IDE, and pass the quiz. <span class="urdu" dir="rtl">ویڈیو دیکھیں، مسئلہ خود حل کریں، پھر حل سے ملائیں۔</span></p>
+          <p>A free 60-day Python course for students. Every day: watch the Urdu video segment, understand the example, solve 12 problems in 3 parts in the built-in Python IDE, and pass the quiz. <span class="urdu" dir="rtl">ویڈیو دیکھیں، مسئلہ خود حل کریں، پھر حل سے ملائیں۔</span></p>
           <div class="hero-actions">
             <button class="btn-primary" id="heroContinueBtn">Continue Day 01 Lesson</button>
             <button class="btn-secondary" onclick="switchView('view-roadmap')">Explore 60-Day Syllabus</button>
@@ -59,8 +59,8 @@
           <ol class="how-it-works">
             <li><strong>1. Watch</strong> the video segment</li>
             <li><strong>2. Understand</strong> the example + key points</li>
-            <li><strong>3. Solve</strong> Easy → Medium → Hard</li>
-            <li><strong>4. Quiz</strong> + earn XP and badges</li>
+            <li><strong>3. Solve</strong> 12 problems: Easy → Medium → Hard</li>
+            <li><strong>4. Quiz + Poll</strong> and a mini project every 5 days</li>
           </ol>
         </div>
         <img class="hero-logo" src="assets/py-aura-logo.svg" alt="" aria-hidden="true" />
@@ -69,13 +69,38 @@
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-value" id="statDaysCompleted">0 / 60</div><div class="stat-label">Days Completed</div></div>
         <div class="stat-card"><div class="stat-value" id="statCourseProgress">0%</div><div class="stat-label">Course Progress</div></div>
-        <div class="stat-card"><div class="stat-value" id="statExercisesPassed">0 / 180</div><div class="stat-label">Problems Solved</div></div>
+        <div class="stat-card"><div class="stat-value" id="statExercisesPassed">0 / 720</div><div class="stat-label">Problems Solved</div></div>
         <div class="stat-card"><div class="stat-value" id="statTotalXp">0</div><div class="stat-label">Total XP Earned</div></div>
       </div>
 
       <div class="panel">
         <h3>Curriculum Phases — نصاب کے مراحل</h3>
         <div id="dashboardMilestones"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Three Levels — تین درجے</h3>
+        <p class="muted small">One app, three levels with different structure. Complete a level to unlock the next — اگلا سبق پچھلا مکمل کرنے پر کھلے گا۔</p>
+        <div class="levels-grid" id="levelsGrid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Performance Graph — کارکردگی کا گراف</h3>
+        <div id="dashboardGraph"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Daily Reminder — روزانہ یاد دہانی</h3>
+        <p class="muted small">Set your fixed time. Py-Aura can open a ready WhatsApp reminder message, add a daily calendar reminder, and notify you in the browser while the app is open. A website alone cannot auto-send WhatsApp in the background — that needs WhatsApp Business API or your Muse WhatsApp connection.</p>
+        <div class="reminder-tools">
+          <label>Time <input type="time" id="reminderTime" value="20:00" /></label>
+          <label>WhatsApp number (with country code) <input type="tel" id="reminderPhone" placeholder="923001234567" /></label>
+          <button class="btn-primary" id="saveReminderBtn">Save reminder</button>
+          <button class="btn-secondary" id="whatsappReminderBtn">Open WhatsApp reminder</button>
+          <button class="btn-secondary" id="calendarReminderBtn">Download daily calendar reminder</button>
+          <button class="btn-secondary" id="notifyReminderBtn">Enable browser notification</button>
+        </div>
+        <p class="muted small" id="reminderStatus" role="status"></p>
       </div>
 
       <div class="panel">
@@ -90,6 +115,12 @@
       <div class="section-head">
         <h2>60-Day Learning Roadmap</h2>
         <p class="muted">Select any day to open its video, lesson, problems and IDE. <span class="urdu" dir="rtl">کسی بھی دن پر کلک کریں۔</span></p>
+      </div>
+      <div class="level-tabs" id="levelTabs" role="group" aria-label="Course level">
+        <button class="btn-secondary small level-tab active-lang" data-level="all">All levels</button>
+        <button class="btn-secondary small level-tab" data-level="1">Py-Aura for Beginners (Days 1–20)</button>
+        <button class="btn-secondary small level-tab" data-level="2">Py-Aura for Intermediate (Days 21–40)</button>
+        <button class="btn-secondary small level-tab" data-level="3">Py-Aura for Advanced (Days 41–60)</button>
       </div>
       <div class="roadmap-tools">
         <input type="search" id="roadmapSearch" placeholder="Search lessons… e.g. loops, dictionary, OOP" aria-label="Search lessons" />
@@ -112,6 +143,7 @@
         </div>
       </div>
 
+      <div class="level-banner" id="levelBanner"></div>
       <div class="panel video-panel">
         <div class="video-head">
           <h3>▶ Watch — ویڈیو دیکھیں</h3>
@@ -156,6 +188,13 @@
             <div id="quizOptions"></div>
             <p id="quizFeedback" class="quiz-feedback" role="status"></p>
           </div>
+
+          <div class="panel" id="pollPanel">
+            <h3>4. Lesson Poll — سبق کا پول</h3>
+            <p id="pollQuestion" class="quiz-q"></p>
+            <div id="pollOptions"></div>
+            <p id="pollFeedback" class="quiz-feedback" role="status"></p>
+          </div>
         </div>
 
         <div>
@@ -197,6 +236,34 @@
             <p class="muted small">Your draft is saved automatically in this browser. Avoid infinite loops (while True without break) — if the page hangs, refresh and your draft will still be here.</p>
           </div>
         </div>
+      </div>
+
+      <div class="panel project-panel" id="projectPanel" hidden>
+        <div class="panel-head">
+          <h3 id="projectTitle">Mini Project</h3>
+          <span class="diff-badge diff-Medium">Every 5 days</span>
+        </div>
+        <p id="projectBrief" class="muted"></p>
+        <ul class="line-breakdown" id="projectTasks"></ul>
+        <div class="ide-box">
+          <div class="ide-header"><span class="ide-file">project.py • Python 3</span><span class="py-status">Loading Python runtime…</span></div>
+          <div class="editor-wrapper">
+            <div class="line-numbers" id="projectLineNumbers">1</div>
+            <textarea id="projectCodeInput" class="code-input" spellcheck="false" aria-label="Mini project code"></textarea>
+          </div>
+          <label class="input-values-label" for="projectInputValues">Input values for input() — one per line</label>
+          <textarea id="projectInputValues" class="input-values" rows="2" spellcheck="false"></textarea>
+          <div class="ide-toolbar">
+            <button class="btn-primary" id="runProjectBtn">▶ Run &amp; Check Project</button>
+            <button class="btn-secondary" id="hintProjectBtn">Hint</button>
+            <button class="btn-secondary" id="solutionProjectBtn">Show Solution</button>
+            <button class="btn-secondary" id="resetProjectBtn">Reset</button>
+          </div>
+          <div class="hint-box" id="projectHintBox" hidden></div>
+          <div class="console-box"><div class="console-label">PROJECT OUTPUT</div>
+          <div class="console-output" id="projectConsoleOutput" role="status"></div></div>
+        </div>
+        <div class="validation-banner" id="projectBanner" role="status"></div>
       </div>
     </section>
 
@@ -252,9 +319,13 @@ for day in range(1, 4):
       </div>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-value" id="analyticsDays">0 / 60</div><div class="stat-label">Completed Days</div></div>
-        <div class="stat-card"><div class="stat-value" id="analyticsExercises">0 / 180</div><div class="stat-label">Problems Solved</div></div>
+        <div class="stat-card"><div class="stat-value" id="analyticsExercises">0 / 720</div><div class="stat-label">Problems Solved</div></div>
         <div class="stat-card"><div class="stat-value" id="analyticsQuizzes">0 / 60</div><div class="stat-label">Quizzes Passed</div></div>
         <div class="stat-card"><div class="stat-value" id="analyticsXp">0</div><div class="stat-label">Total XP • <span id="analyticsStreak">0 day streak</span></div></div>
+      </div>
+      <div class="panel">
+        <h3>Performance Graphs — کارکردگی</h3>
+        <div id="analyticsGraphs"></div>
       </div>
       <div class="panel">
         <h3>Achievement Badges — کامیابی کے تمغے</h3>
@@ -278,7 +349,7 @@ for day in range(1, 4):
         <h2>Certificate of Completion</h2>
         <p class="cert-muted">This certifies that</p>
         <div class="cert-name" id="certDisplayName">Python Learner</div>
-        <p class="cert-body">has completed the <strong>60-Day Python Course</strong> on Py-Aura — 60 video lessons, 180 checked problems, quizzes and projects covering Python fundamentals, logic, data structures, functions, OOP, files, JSON and APIs.</p>
+        <p class="cert-body">has completed the <strong>60-Day Python Course</strong> on Py-Aura — 60 video lessons, 720 checked problems, 60 lesson polls, 12 mini projects, quizzes covering Python fundamentals, logic, data structures, functions, OOP, files, JSON and APIs.</p>
         <p id="certStatsSummary" class="cert-stats"></p>
         <p id="certDate" class="cert-muted small"></p>
         <p class="cert-disclaimer">Py-Aura completion certificate issued by the Py-Aura learning project. It records course completion on this platform and is not an accredited academic qualification.</p>
