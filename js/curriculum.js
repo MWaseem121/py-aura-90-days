@@ -1303,7 +1303,7 @@ e:[["Easy","Find a contact","contacts = {\"Ali\": \"0300-111\"}. Print contacts.
 print(contacts.get("Ali", "Not found"))`,"0300-111"],
 ["Medium","Add and search","Start empty dict. Add Sara: 0300-222. Search for Bilal with .get and print Not found.","contacts = {}\n","Add, then .get(\"Bilal\", \"Not found\").",`contacts = {}
 contacts["Sara"] = "0300-222"
-print(contacts.get("Bilal", "Not found"))`,"Not found"],
+print(contacts.get("Guest", "Not found"))`,"Not found"],
 ["Hard","List sorted","contacts = {\"Sara\": \"2\", \"Ali\": \"1\", \"Bilal\": \"3\"}. Print name: number lines in alphabetical order.","contacts = {\"Sara\": \"2\", \"Ali\": \"1\", \"Bilal\": \"3\"}\n","for name in sorted(contacts):",`contacts = {"Sara": "2", "Ali": "1", "Bilal": "3"}
 for name in sorted(contacts):
     print(f"{name}: {contacts[name]}")`,"Ali: 1\nBilal: 3\nSara: 2"]],
@@ -1465,20 +1465,292 @@ function getLessonForDay(dayNumber) {
     goals: [
       "Watch the video segment (ویڈیو دیکھیں)",
       "Read the example and key points (مثال سمجھیں)",
-      "Solve Easy, Medium and Hard problems (تینوں مسائل حل کریں)",
-      "Pass the knowledge quiz (کوئز پاس کریں)"
+      "Solve 12 problems in 3 parts — at least 9 to complete the day (12 مسائل، 3 حصے)",
+      "Pass the quiz and vote in the lesson poll (کوئز اور پول)"
     ],
-    exercises: raw.e.map((ex, i) => ({
-      id: "d" + dayNumber + "_e" + (i + 1),
-      level: ex[0],
-      title: ex[1],
-      prompt: ex[2],
-      starter: ex[3],
-      hint: ex[4],
-      solution: ex[5],
-      expectedOutput: ex[6],
-      inputValues: ex[7] || ""
-    })),
-    quiz: { question: raw.q[0], options: raw.q[1], answerIndex: raw.q[2] }
+    exercises: buildDayExercises(dayNumber, raw),
+    quiz: { question: raw.q[0], options: raw.q[1], answerIndex: raw.q[2] },
+    poll: buildLessonPoll(dayNumber),
+    project: MINI_PROJECTS[dayNumber] || null
   };
 }
+
+// ===== 12 exercises per day in 3 parts (Easy x4, Medium x4, Hard x4) =====
+// The first exercise in each part is the hand-written core problem above;
+// the other three are topic-matched practice variants with different values,
+// names and contexts per day. Every solution is test-verified.
+function px(level, title, prompt, starter, hint, solution, expected, input) {
+  return [level, title, prompt, starter, hint, solution, expected, input || ""];
+}
+function practiceCtx(day) {
+  const names = ["Ali", "Sara", "Bilal", "Fatima", "Usman", "Ayesha", "Hamza", "Maryam"];
+  const cities = ["Multan", "Lahore", "Karachi", "Faisalabad", "Rawalpindi", "Peshawar"];
+  const items = ["Notebook", "Pen", "Book", "Bag", "Bottle", "Course"];
+  return {
+    day: day,
+    name: names[day % names.length],
+    name2: names[(day + 3) % names.length],
+    city: cities[day % cities.length],
+    item: items[day % items.length],
+    a: day + 3,
+    b: (day % 7) + 2,
+    price: 100 + day * 10,
+    marks: 45 + (day % 6) * 10
+  };
+}
+function familyForDay(day) {
+  if (day <= 2) return "print";
+  if (day <= 4) return "variables";
+  if (day <= 6) return "input";
+  if (day === 7) return "operators";
+  if (day <= 9) return "strings";
+  if (day === 10) return "foundation";
+  if (day <= 15) return "conditions";
+  if (day <= 20) return "loops";
+  if (day <= 24) return "lists";
+  if (day <= 26) return "dicts";
+  if (day <= 30) return "data";
+  if (day <= 35) return "functions";
+  if (day <= 40) return "intermediate";
+  if (day <= 46) return "oop";
+  if (day <= 50) return "jsonapi";
+  return "projects";
+}
+function buildDayExercises(day, raw) {
+  const c = practiceCtx(day);
+  const extra = PRACTICE_BUILDERS[familyForDay(day)](day, c);
+  const byLevel = level => [raw.e.find(e => e[0] === level)].concat(extra.filter(e => e[0] === level));
+  const all = [].concat(byLevel("Easy"), byLevel("Medium"), byLevel("Hard"));
+  return all.map((ex, i) => ({
+    id: "d" + day + "_e" + (i + 1),
+    level: ex[0],
+    part: Math.floor(i / 4) + 1,
+    title: ex[1],
+    prompt: ex[2],
+    starter: ex[3],
+    hint: ex[4],
+    solution: ex[5],
+    expectedOutput: ex[6],
+    inputValues: ex[7] || ""
+  }));
+}
+
+const PRACTICE_BUILDERS = {
+  print: (d, c) => [
+    px("Easy", "Print a greeting", `Print exactly: Assalamu alaikum, ${c.name}!`, "# print the greeting\n", "Use print() with the exact text.", `print("Assalamu alaikum, ${c.name}!")`, `Assalamu alaikum, ${c.name}!`),
+    px("Easy", "Print a number", `Print the number ${c.a * 10} (no quotes).`, "# print the number\n", "Numbers need no quotation marks.", `print(${c.a * 10})`, `${c.a * 10}`),
+    px("Easy", "Two facts", `Print two lines:\nCity: ${c.city}\nDay: ${d}`, "# two print() calls\n", "One print() per line.", `print("City: ${c.city}")\nprint("Day: ${d}")`, `City: ${c.city}\nDay: ${d}`),
+    px("Medium", "Comma print", `In ONE print() with commas, print: ${c.name} scored ${c.marks} marks`, `print("${c.name}", "scored", ...)\n`, "Pass each part separated by commas.", `print("${c.name}", "scored", ${c.marks}, "marks")`, `${c.name} scored ${c.marks} marks`),
+    px("Medium", "Custom separator", `Print ${c.a}-${c.b}-${d} using print() with sep="-".`, "# use sep\n", `print(${c.a}, ${c.b}, ${d}, sep="-")`, `print(${c.a}, ${c.b}, ${d}, sep="-")`, `${c.a}-${c.b}-${d}`),
+    px("Medium", "Comment your code", `Write a comment explaining the next line, then print: Py-Aura Day ${d}`, "# comment first\n", "Comment with #, then print().", `# Day ${d} practice\nprint("Py-Aura Day ${d}")`, `Py-Aura Day ${d}`),
+    px("Hard", "Name badge", `Print a 3-line badge:\n===\n${c.name}\n===`, "# three print() calls\n", "One print() per line.", `print("===")\nprint("${c.name}")\nprint("===")`, `===\n${c.name}\n===`),
+    px("Hard", "Receipt lines", `Print three lines:\nItem: ${c.item}\nPrice: Rs ${c.price}\nThank you!`, "# three print() calls\n", "Match the text exactly.", `print("Item: ${c.item}")\nprint("Price: Rs ${c.price}")\nprint("Thank you!")`, `Item: ${c.item}\nPrice: Rs ${c.price}\nThank you!`),
+    px("Hard", "End parameter", `Print "Py" and "-Aura" on ONE line using end="" in the first print(). Output: Py-Aura`, "# use end=\"\"\n", "print(\"Py\", end=\"\") then print(\"-Aura\").", `print("Py", end="")\nprint("-Aura")`, "Py-Aura")
+  ],
+  variables: (d, c) => [
+    px("Easy", "Store a city", `Create city = "${c.city}" and print it.`, "city = \"\"\n", "Assign, then print(city).", `city = "${c.city}"\nprint(city)`, c.city),
+    px("Easy", "Store marks", `Create marks = ${c.marks} and print marks.`, "marks = 0\n", "Assign the number, then print.", `marks = ${c.marks}\nprint(marks)`, `${c.marks}`),
+    px("Easy", "Type check", `Print the type of ${c.price}. Expected: <class 'int'>`, "# print the type\n", "print(type(...))", `print(type(${c.price}))`, "<class 'int'>"),
+    px("Medium", "Update a value", `Set balance = ${c.price}, add ${c.b * 10} to it with +=, print balance.`, `balance = ${c.price}\n# add here\n`, "balance += amount", `balance = ${c.price}\nbalance += ${c.b * 10}\nprint(balance)`, `${c.price + c.b * 10}`),
+    px("Medium", "Two variables", `name = "${c.name}", course = "Python". Print: ${c.name} is learning Python using the variables.`, `name = "${c.name}"\ncourse = "Python"\n`, "print(name, \"is learning\", course)", `name = "${c.name}"\ncourse = "Python"\nprint(name, "is learning", course)`, `${c.name} is learning Python`),
+    px("Medium", "Types together", `Print type of True and type of 2.5 on separate lines.`, "# two print() calls\n", "bool and float.", `print(type(True))\nprint(type(2.5))`, "<class 'bool'>\n<class 'float'>"),
+    px("Hard", "Swap names", `first = "${c.name}", second = "${c.name2}". Swap them and print first and second on one line.`, `first = "${c.name}"\nsecond = "${c.name2}"\n# swap here\nprint(first, second)\n`, "first, second = second, first", `first = "${c.name}"\nsecond = "${c.name2}"\nfirst, second = second, first\nprint(first, second)`, `${c.name2} ${c.name}`),
+    px("Hard", "Total from variables", `price = ${c.price}, qty = ${c.b}. Print the total cost: ${c.price * c.b}`, `price = ${c.price}\nqty = ${c.b}\n`, "print(price * qty)", `price = ${c.price}\nqty = ${c.b}\nprint(price * qty)`, `${c.price * c.b}`),
+    px("Hard", "Counter", `count = 0. Increase it by 1 three times using +=, print count: 3`, "count = 0\n# increase three times\n", "count += 1 repeated.", `count = 0\ncount += 1\ncount += 1\ncount += 1\nprint(count)`, "3")
+  ],
+  input: (d, c) => [
+    px("Easy", "Read a city", `Read a city with input() and print: Welcome to ${c.city}\n(Test input: ${c.city})`, "city = input(\"City: \")\n", "print(\"Welcome to\", city)", `city = input("City: ")\nprint("Welcome to", city)`, `Welcome to ${c.city}`, c.city),
+    px("Easy", "Echo a word", `Read a word and print it twice on one line separated by a space.\n(Test input: Python)`, "word = input(\"Word: \")\n", "print(word, word)", `word = input("Word: ")\nprint(word, word)`, "Python Python", "Python"),
+    px("Easy", "Convert text", `Convert "${c.a}" to int, add ${c.b}, print the result.`, "# convert and print\n", `int("${c.a}") + ${c.b}`, `print(int("${c.a}") + ${c.b})`, `${c.a + c.b}`),
+    px("Medium", "Age in 5 years", `Read age, convert to int, print age + 5.\n(Test input: ${c.a + 10})`, "age = int(input(\"Age: \"))\n", "Print age + 5.", `age = int(input("Age: "))\nprint(age + 5)`, `${c.a + 15}`, `${c.a + 10}`),
+    px("Medium", "Bill from input", `Read price and qty (both numbers), print price * qty.\n(Test inputs: ${c.price}, ${c.b})`, "price = int(input(\"Price: \"))\nqty = int(input(\"Qty: \"))\n", "Convert both, then multiply.", `price = int(input("Price: "))\nqty = int(input("Qty: "))\nprint(price * qty)`, `${c.price * c.b}`, `${c.price}\n${c.b}`),
+    px("Medium", "Float conversion", `Convert "2.5" to float, multiply by ${c.b}, print the result.`, "# convert and print\n", "float(\"2.5\") * number", `print(float("2.5") * ${c.b})`, `${(2.5 * c.b).toFixed(1)}`),
+    px("Hard", "Profile line", `Read name and city, print with an f-string: ${c.name} from ${c.city}\n(Test inputs: ${c.name}, ${c.city})`, "name = input(\"Name: \")\ncity = input(\"City: \")\n", "f\"{name} from {city}\"", `name = input("Name: ")\ncity = input("City: ")\nprint(f"{name} from {city}")`, `${c.name} from ${c.city}`, `${c.name}\n${c.city}`),
+    px("Hard", "Marks total", `Read two marks, convert both, print their total.\n(Test inputs: ${c.marks}, ${c.b * 5})`, "a = int(input(\"Mark 1: \"))\nb = int(input(\"Mark 2: \"))\n", "Print a + b.", `a = int(input("Mark 1: "))\nb = int(input("Mark 2: "))\nprint(a + b)`, `${c.marks + c.b * 5}`, `${c.marks}\n${c.b * 5}`),
+    px("Hard", "Number to text", `n = ${c.a}. Convert to str and print: Day ${c.a} complete using + joining.`, `n = ${c.a}\n`, "\"Day \" + str(n) + \" complete\"", `n = ${c.a}\nprint("Day " + str(n) + " complete")`, `Day ${c.a} complete`)
+  ],
+  operators: (d, c) => [
+    px("Easy", "Add and multiply", `Print ${c.a} + ${c.b} and ${c.a} * ${c.b} on separate lines.`, "# two print() calls\n", "One operation per print.", `print(${c.a} + ${c.b})\nprint(${c.a} * ${c.b})`, `${c.a + c.b}\n${c.a * c.b}`),
+    px("Easy", "Subtract", `Print ${c.price} - ${c.b * 10}.`, "# print the answer\n", "Direct subtraction.", `print(${c.price} - ${c.b * 10})`, `${c.price - c.b * 10}`),
+    px("Easy", "Power", `Print ${c.b} ** 2.`, "# print the square\n", "** means power.", `print(${c.b} ** 2)`, `${c.b * c.b}`),
+    px("Medium", "Whole division", `Print ${c.price} // ${c.b} and ${c.price} % ${c.b} on separate lines.`, "# // then %\n", "// whole part, % remainder.", `print(${c.price} // ${c.b})\nprint(${c.price} % ${c.b})`, `${Math.floor(c.price / c.b)}\n${c.price % c.b}`),
+    px("Medium", "Discount amount", `price = ${c.price}. Print 20% discount amount as price * 20 // 100.`, `price = ${c.price}\n`, "price * 20 // 100", `price = ${c.price}\nprint(price * 20 // 100)`, `${Math.floor(c.price * 20 / 100)}`),
+    px("Medium", "Order of operations", `Print 2 + 3 * ${c.b} (multiplication first).`, "# print the result\n", "Python multiplies before adding.", `print(2 + 3 * ${c.b})`, `${2 + 3 * c.b}`),
+    px("Hard", "Change calculation", `You pay Rs 1000 for items costing Rs ${c.price}. Print the change.`, "# print the change\n", "1000 - price.", `print(1000 - ${c.price})`, `${1000 - c.price}`),
+    px("Hard", "Groups and leftovers", `${c.a * 3} students in groups of ${c.b}: print full groups, then leftovers, each on its own line.`, "# // and %\n", "Groups with //, leftovers with %.", `print(${c.a * 3} // ${c.b})\nprint(${c.a * 3} % ${c.b})`, `${Math.floor(c.a * 3 / c.b)}\n${(c.a * 3) % c.b}`),
+    px("Hard", "Average of three", `Print the average of ${c.marks}, ${c.marks + 10} and ${c.marks + 20} as a float.`, "# add then divide by 3\n", "(a + b + c) / 3", `print((${c.marks} + ${c.marks + 10} + ${c.marks + 20}) / 3)`, `${((c.marks * 3 + 30) / 3).toFixed(1)}`)
+  ],
+  strings: (d, c) => [
+    px("Easy", "Join words", `Print "Py" + "-Aura" joined with +.`, "# join and print\n", "\"Py\" + \"-Aura\"", `print("Py" + "-Aura")`, "Py-Aura"),
+    px("Easy", "Length", `Print len("${c.city}").`, "# print the length\n", "len() counts letters.", `print(len("${c.city}"))`, `${c.city.length}`),
+    px("Easy", "Upper case", `Print "${c.name.toLowerCase()}" in upper case using a method.`, "# use .upper()\n", "\"text\".upper()", `print("${c.name.toLowerCase()}".upper())`, c.name.toUpperCase()),
+    px("Medium", "f-string bill", `item = "${c.item}", price = ${c.price}. Print with f-string: ${c.item}: Rs ${c.price}`, `item = "${c.item}"\nprice = ${c.price}\n`, "f\"{item}: Rs {price}\"", `item = "${c.item}"\nprice = ${c.price}\nprint(f"{item}: Rs {price}")`, `${c.item}: Rs ${c.price}`),
+    px("Medium", "Slice a word", `word = "Python". Print word[0:3]: Pyt`, "word = \"Python\"\n", "Slice [0:3] takes first three.", `word = "Python"\nprint(word[0:3])`, "Pyt"),
+    px("Medium", "Replace a word", `Print "I love Java" with Java replaced by Python.`, "# use .replace()\n", ".replace(\"Java\", \"Python\")", `print("I love Java".replace("Java", "Python"))`, "I love Python"),
+    px("Hard", "Initials", `name = "${c.name} ${c.name2}". Split it and print initials like ${c.name[0]}.${c.name2[0]}.`, `name = "${c.name} ${c.name2}"\n`, "parts = name.split(); parts[0][0] etc.", `name = "${c.name} ${c.name2}"\nparts = name.split()\nprint(f"{parts[0][0]}.{parts[1][0]}.")`, `${c.name[0]}.${c.name2[0]}.`),
+    px("Hard", "Clean and title", `text = "  ${c.name.toLowerCase()} from ${c.city.toLowerCase()}  ". Print it stripped and title-cased.`, `text = "  ${c.name.toLowerCase()} from ${c.city.toLowerCase()}  "\n`, "text.strip().title()", `text = "  ${c.name.toLowerCase()} from ${c.city.toLowerCase()}  "\nprint(text.strip().title())`, `${c.name} From ${c.city}`),
+    px("Hard", "Count a letter", `Print how many times "a" appears in "banana" using .count().`, "# use .count()\n", "\"banana\".count(\"a\")", `print("banana".count("a"))`, "3")
+  ],
+  foundation: (d, c) => [
+    px("Easy", "Profile print", `name = "${c.name}", city = "${c.city}". Print: ${c.name} (${c.city}) with an f-string.`, `name = "${c.name}"\ncity = "${c.city}"\n`, "f\"{name} ({city})\"", `name = "${c.name}"\ncity = "${c.city}"\nprint(f"{name} ({city})")`, `${c.name} (${c.city})`),
+    px("Easy", "Marks type", `marks = "${c.marks}". Convert to int, add 5, print.`, `marks = "${c.marks}"\n`, "int(marks) + 5", `marks = "${c.marks}"\nprint(int(marks) + 5)`, `${c.marks + 5}`),
+    px("Easy", "Shout the course", `Print "python course" title-cased.`, "# use .title()\n", "\"python course\".title()", `print("python course".title())`, "Python Course"),
+    px("Medium", "Shopping total", `Read price and qty, print total with f-string: Total: Rs ${c.price * c.b}\n(Test inputs: ${c.price}, ${c.b})`, "price = int(input(\"Price: \"))\nqty = int(input(\"Qty: \"))\n", "f\"Total: Rs {price * qty}\"", `price = int(input("Price: "))\nqty = int(input("Qty: "))\nprint(f"Total: Rs {price * qty}")`, `Total: Rs ${c.price * c.b}`, `${c.price}\n${c.b}`),
+    px("Medium", "Word length", `Read a word and print its length.\n(Test input: ${c.city})`, "word = input(\"Word: \")\n", "print(len(word))", `word = input("Word: ")\nprint(len(word))`, `${c.city.length}`, c.city),
+    px("Medium", "Temperature label", `temp = ${c.b + 25}. Print with f-string: Temperature: ${c.b + 25}C`, `temp = ${c.b + 25}\n`, "f\"Temperature: {temp}C\"", `temp = ${c.b + 25}\nprint(f"Temperature: {temp}C")`, `Temperature: ${c.b + 25}C`),
+    px("Hard", "Student card", `Read name and marks, print two lines: Name: ${c.name} / Marks: ${c.marks}/100\n(Test inputs: ${c.name}, ${c.marks})`, "name = input(\"Name: \")\nmarks = int(input(\"Marks: \"))\n", "Two f-string prints.", `name = input("Name: ")\nmarks = int(input("Marks: "))\nprint(f"Name: {name}")\nprint(f"Marks: {marks}/100")`, `Name: ${c.name}\nMarks: ${c.marks}/100`, `${c.name}\n${c.marks}`),
+    px("Hard", "Discount bill", `price = ${c.price}. After 10% discount print final price as float: ${c.price * 0.9}`, `price = ${c.price}\n`, "price * 0.9", `price = ${c.price}\nprint(price * 0.9)`, `${(c.price * 0.9).toFixed(1)}`),
+    px("Hard", "Username maker", `name = "${c.name} ${c.name2}". Print a username: lower case, space replaced by underscore.`, `name = "${c.name} ${c.name2}"\n`, "name.lower().replace(\" \", \"_\")", `name = "${c.name} ${c.name2}"\nprint(name.lower().replace(" ", "_"))`, `${c.name.toLowerCase()}_${c.name2.toLowerCase()}`)
+  ],
+  conditions: (d, c) => [
+    px("Easy", "Compare marks", `marks = ${c.marks}. Print marks >= 50.`, `marks = ${c.marks}\n`, "Print the comparison.", `marks = ${c.marks}\nprint(marks >= 50)`, `${c.marks >= 50 ? "True" : "False"}`),
+    px("Easy", "Adult or minor", `age = ${c.a + 8}. Print Adult if age >= 18 else Minor.`, `age = ${c.a + 8}\n`, "if/else.", `age = ${c.a + 8}\nif age >= 18:\n    print("Adult")\nelse:\n    print("Minor")`, `${c.a + 8 >= 18 ? "Adult" : "Minor"}`),
+    px("Easy", "Equal check", `city = "${c.city}". Print city == "${c.city}".`, `city = "${c.city}"\n`, "== compares.", `city = "${c.city}"\nprint(city == "${c.city}")`, "True"),
+    px("Medium", "Grade band", `marks = ${c.marks + 20}. Print A (90+), B (75+), C (50+) or Fail.`, `marks = ${c.marks + 20}\n`, "if/elif chain, highest first.", `marks = ${c.marks + 20}\nif marks >= 90:\n    print("A")\nelif marks >= 75:\n    print("B")\nelif marks >= 50:\n    print("C")\nelse:\n    print("Fail")`, `${c.marks + 20 >= 90 ? "A" : c.marks + 20 >= 75 ? "B" : c.marks + 20 >= 50 ? "C" : "Fail"}`),
+    px("Medium", "Even or odd", `number = ${c.a}. Print Even or Odd.`, `number = ${c.a}\n`, "number % 2 == 0", `number = ${c.a}\nif number % 2 == 0:\n    print("Even")\nelse:\n    print("Odd")`, `${c.a % 2 === 0 ? "Even" : "Odd"}`),
+    px("Medium", "Free delivery", `total = ${c.price * 2}. If total >= 1000 print Free delivery else Delivery: Rs 200.`, `total = ${c.price * 2}\n`, "Compare total with 1000.", `total = ${c.price * 2}\nif total >= 1000:\n    print("Free delivery")\nelse:\n    print("Delivery: Rs 200")`, `${c.price * 2 >= 1000 ? "Free delivery" : "Delivery: Rs 200"}`),
+    px("Hard", "Eligibility", `age = ${c.a + 5}, marks = ${c.marks}. If age >= 18 and marks >= 60 print Eligible else Not eligible.`, `age = ${c.a + 5}\nmarks = ${c.marks}\n`, "Combine with and.", `age = ${c.a + 5}\nmarks = ${c.marks}\nif age >= 18 and marks >= 60:\n    print("Eligible")\nelse:\n    print("Not eligible")`, `${c.a + 5 >= 18 && c.marks >= 60 ? "Eligible" : "Not eligible"}`),
+    px("Hard", "Weekend check", `day = "${d % 2 ? "Saturday" : "Monday"}". Print Weekend for Saturday/Sunday else Weekday.`, `day = "${d % 2 ? "Saturday" : "Monday"}"\n`, "Use or.", `day = "${d % 2 ? "Saturday" : "Monday"}"\nif day == "Saturday" or day == "Sunday":\n    print("Weekend")\nelse:\n    print("Weekday")`, `${d % 2 ? "Weekend" : "Weekday"}`),
+    px("Hard", "Biggest of two", `a = ${c.a * 3}, b = ${c.b * 7}. Print the bigger number using if/else.`, `a = ${c.a * 3}\nb = ${c.b * 7}\n`, "if a > b print a else b.", `a = ${c.a * 3}\nb = ${c.b * 7}\nif a > b:\n    print(a)\nelse:\n    print(b)`, `${Math.max(c.a * 3, c.b * 7)}`)
+  ],
+  loops: (d, c) => [
+    px("Easy", "Count up", `Use a for loop to print 1 to ${c.b} on separate lines.`, "# for loop\n", `range(1, ${c.b + 1})`, `for i in range(1, ${c.b + 1}):\n    print(i)`, Array.from({length: c.b}, (_, i) => i + 1).join("\n")),
+    px("Easy", "Repeat greeting", `Print "Assalamu alaikum" ${c.b} times using a loop.`, "# loop here\n", "for i in range(n): print(...)", `for i in range(${c.b}):\n    print("Assalamu alaikum")`, Array(c.b).fill("Assalamu alaikum").join("\n")),
+    px("Easy", "Countdown", `Use while to print ${c.b} down to 1.`, `count = ${c.b}\n# while here\n`, "while count > 0, count -= 1.", `count = ${c.b}\nwhile count > 0:\n    print(count)\n    count -= 1`, Array.from({length: c.b}, (_, i) => c.b - i).join("\n")),
+    px("Medium", "Table", `Print table of ${c.b} from 1 to 3: ${c.b} x 1 = ${c.b} ...`, "# loop 1 to 3\n", "f-string in loop.", `for i in range(1, 4):\n    print(f"${c.b} x {i} = {${c.b} * i}")`, [1,2,3].map(i => `${c.b} x ${i} = ${c.b * i}`).join("\n")),
+    px("Medium", "Sum range", `Add numbers 1 to ${c.a} with a loop and print the total.`, "total = 0\n# loop here\nprint(total)\n", "total += i", `total = 0\nfor i in range(1, ${c.a + 1}):\n    total += i\nprint(total)`, `${c.a * (c.a + 1) / 2}`),
+    px("Medium", "Skip one", `Loop 1 to 5, skip 3 with continue, print the rest.`, "# loop with continue\n", "if i == 3: continue", `for i in range(1, 6):\n    if i == 3:\n        continue\n    print(i)`, "1\n2\n4\n5"),
+    px("Hard", "Even sum", `Add even numbers from 1 to 20 with a loop, print total: 110`, "total = 0\n# loop here\nprint(total)\n", "if i % 2 == 0: total += i", `total = 0\nfor i in range(1, 21):\n    if i % 2 == 0:\n        total += i\nprint(total)`, "110"),
+    px("Hard", "Star rows", `Print star rows of length 1, 2, 3, 4 using a loop.`, "# loop here\n", "print(\"*\" * i)", `for i in range(1, 5):\n    print("*" * i)`, "*\n**\n***\n****"),
+    px("Hard", "Find multiple", `Loop 1 to 100, print first number divisible by ${c.b} and 5, then break.`, "# loop with break\n", "Check both % conditions.", `for i in range(1, 101):\n    if i % ${c.b} == 0 and i % 5 == 0:\n        print(i)\n        break`, `${(() => { for (let i = 1; i <= 100; i++) if (i % c.b === 0 && i % 5 === 0) return i; })()}`)
+  ],
+  lists: (d, c) => [
+    px("Easy", "First item", `items = ["${c.item}", "Pen", "Book"]. Print the first item.`, `items = ["${c.item}", "Pen", "Book"]\n`, "Index 0.", `items = ["${c.item}", "Pen", "Book"]\nprint(items[0])`, c.item),
+    px("Easy", "List length", `nums = [${c.a}, ${c.b}, ${c.marks}, 10]. Print len(nums).`, `nums = [${c.a}, ${c.b}, ${c.marks}, 10]\n`, "len() counts items.", `nums = [${c.a}, ${c.b}, ${c.marks}, 10]\nprint(len(nums))`, "4"),
+    px("Easy", "Append", `names = ["${c.name}"]. Append "${c.name2}" and print the list.`, `names = ["${c.name}"]\n`, "names.append(...)", `names = ["${c.name}"]\nnames.append("${c.name2}")\nprint(names)`, `['${c.name}', '${c.name2}']`),
+    px("Medium", "Sum and average", `marks = [${c.marks}, ${c.marks + 10}, ${c.marks + 20}]. Print sum, then average as float.`, `marks = [${c.marks}, ${c.marks + 10}, ${c.marks + 20}]\n`, "sum(marks), sum/len.", `marks = [${c.marks}, ${c.marks + 10}, ${c.marks + 20}]\nprint(sum(marks))\nprint(sum(marks) / len(marks))`, `${c.marks * 3 + 30}\n${(c.marks + 10).toFixed(1)}`),
+    px("Medium", "Sort descending", `nums = [${c.b}, ${c.a}, 5, ${c.marks}]. Print sorted descending.`, `nums = [${c.b}, ${c.a}, 5, ${c.marks}]\n`, "sorted(nums, reverse=True)", `nums = [${c.b}, ${c.a}, 5, ${c.marks}]\nprint(sorted(nums, reverse=True))`, `[${[c.b, c.a, 5, c.marks].sort((x, y) => y - x).join(", ")}]`),
+    px("Medium", "Unique values", `cities = ["${c.city}", "Lahore", "${c.city}", "Karachi"]. Print sorted unique cities.`, `cities = ["${c.city}", "Lahore", "${c.city}", "Karachi"]\n`, "sorted(set(cities))", `cities = ["${c.city}", "Lahore", "${c.city}", "Karachi"]\nprint(sorted(set(cities)))`, `['${[...new Set([c.city, "Lahore", c.city, "Karachi"])].sort().join("', '")}']`),
+    px("Hard", "Passed marks", `marks = [${c.marks}, 35, ${c.marks + 15}, 48]. Print only marks >= 50 as a list.`, `marks = [${c.marks}, 35, ${c.marks + 15}, 48]\n`, "Comprehension with if.", `marks = [${c.marks}, 35, ${c.marks + 15}, 48]\nprint([m for m in marks if m >= 50])`, `[${[c.marks, 35, c.marks + 15, 48].filter(m => m >= 50).join(", ")}]`),
+    px("Hard", "Remove and insert", `items = ["Pen", "Book", "Bag"]. Remove "Book", insert "Notebook" at index 1, print the list.`, "items = [\"Pen\", \"Book\", \"Bag\"]\n", "remove() then insert(1, ...).", `items = ["Pen", "Book", "Bag"]\nitems.remove("Book")\nitems.insert(1, "Notebook")\nprint(items)`, "['Pen', 'Notebook', 'Bag']"),
+    px("Hard", "Tuple unpack", `student = ("${c.name}", ${c.marks}). Unpack and print: ${c.name} scored ${c.marks}`, `student = ("${c.name}", ${c.marks})\n`, "name, marks = student", `student = ("${c.name}", ${c.marks})\nname, marks = student\nprint(name, "scored", marks)`, `${c.name} scored ${c.marks}`)
+  ],
+  dicts: (d, c) => [
+    px("Easy", "Read a value", `student = {"name": "${c.name}", "marks": ${c.marks}}. Print the marks.`, `student = {"name": "${c.name}", "marks": ${c.marks}}\n`, "student[\"marks\"]", `student = {"name": "${c.name}", "marks": ${c.marks}}\nprint(student["marks"])`, `${c.marks}`),
+    px("Easy", "Add a key", `book = {"title": "Python"}. Add "pages": ${c.price} and print the dict.`, "book = {\"title\": \"Python\"}\n", "book[\"pages\"] = ...", `book = {"title": "Python"}\nbook["pages"] = ${c.price}\nprint(book)`, `{'title': 'Python', 'pages': ${c.price}}`),
+    px("Easy", "Safe get", `user = {"name": "${c.name}"}. Print user.get("email", "No email").`, `user = {"name": "${c.name}"}\n`, ".get with default.", `user = {"name": "${c.name}"}\nprint(user.get("email", "No email"))`, "No email"),
+    px("Medium", "Loop items", `marks = {"Math": ${c.marks}, "English": ${c.marks + 10}}. Print each as Subject: marks.`, `marks = {"Math": ${c.marks}, "English": ${c.marks + 10}}\n`, "for k, v in marks.items():", `marks = {"Math": ${c.marks}, "English": ${c.marks + 10}}\nfor subject, score in marks.items():\n    print(f"{subject}: {score}")`, `Math: ${c.marks}\nEnglish: ${c.marks + 10}`),
+    px("Medium", "Total prices", `prices = {"pen": 50, "book": ${c.price}, "bag": 900}. Print total of values.`, `prices = {"pen": 50, "book": ${c.price}, "bag": 900}\n`, "sum(prices.values())", `prices = {"pen": 50, "book": ${c.price}, "bag": 900}\nprint(sum(prices.values()))`, `${950 + c.price}`),
+    px("Medium", "Update marks", `student = {"name": "${c.name}", "marks": ${c.marks}}. Increase marks by 5 and print student["marks"].`, `student = {"name": "${c.name}", "marks": ${c.marks}}\n`, "student[\"marks\"] += 5", `student = {"name": "${c.name}", "marks": ${c.marks}}\nstudent["marks"] += 5\nprint(student["marks"])`, `${c.marks + 5}`),
+    px("Hard", "Word counter", `words = ["py", "code", "py", "learn", "code", "py"]. Count into a dict and print it.`, "words = [\"py\", \"code\", \"py\", \"learn\", \"code\", \"py\"]\ncounts = {}\n# count here\nprint(counts)\n", "counts[w] = counts.get(w, 0) + 1", `words = ["py", "code", "py", "learn", "code", "py"]\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nprint(counts)`, "{'py': 3, 'code': 2, 'learn': 1}"),
+    px("Hard", "Cart total", `cart = {"pen": ${c.b}, "book": 2}, prices = {"pen": 50, "book": ${c.price}}. Print total cost.`, `cart = {"pen": ${c.b}, "book": 2}\nprices = {"pen": 50, "book": ${c.price}}\n`, "sum(cart[i] * prices[i] for i in cart)", `cart = {"pen": ${c.b}, "book": 2}\nprices = {"pen": 50, "book": ${c.price}}\nprint(sum(cart[item] * prices[item] for item in cart))`, `${c.b * 50 + 2 * c.price}`),
+    px("Hard", "Best subject", `marks = {"Math": ${c.marks}, "English": ${c.marks + 15}, "Urdu": ${c.marks + 5}}. Print subject with highest marks using max with key.`, `marks = {"Math": ${c.marks}, "English": ${c.marks + 15}, "Urdu": ${c.marks + 5}}\n`, "max(marks, key=marks.get)", `marks = {"Math": ${c.marks}, "English": ${c.marks + 15}, "Urdu": ${c.marks + 5}}\nprint(max(marks, key=marks.get))`, "English")
+  ],
+  data: (d, c) => [
+    px("Easy", "Squares list", `Print squares of 1 to ${c.b} using a comprehension.`, "# comprehension\n", "[x*x for x in range(...)]", `print([x * x for x in range(1, ${c.b + 1})])`, `[${Array.from({length: c.b}, (_, i) => (i + 1) * (i + 1)).join(", ")}]`),
+    px("Easy", "Upper names", `names = ["${c.name.toLowerCase()}", "${c.name2.toLowerCase()}"]. Print upper-case list.`, `names = ["${c.name.toLowerCase()}", "${c.name2.toLowerCase()}"]\n`, "[n.upper() for n in names]", `names = ["${c.name.toLowerCase()}", "${c.name2.toLowerCase()}"]\nprint([n.upper() for n in names])`, `['${c.name.toUpperCase()}', '${c.name2.toUpperCase()}']`),
+    px("Easy", "First record", `students = [{"name": "${c.name}"}, {"name": "${c.name2}"}]. Print first student's name.`, `students = [{"name": "${c.name}"}, {"name": "${c.name2}"}]\n`, "students[0][\"name\"]", `students = [{"name": "${c.name}"}, {"name": "${c.name2}"}]\nprint(students[0]["name"])`, c.name),
+    px("Medium", "Filter prices", `prices = [100, ${c.price}, 200, 900]. Print prices under 500 sorted.`, `prices = [100, ${c.price}, 200, 900]\n`, "sorted([p for p in prices if p < 500])", `prices = [100, ${c.price}, 200, 900]\nprint(sorted([p for p in prices if p < 500]))`, `[${[100, c.price, 200, 900].filter(p => p < 500).sort((x, y) => x - y).join(", ")}]`),
+    px("Medium", "Names list", `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "${c.name2}", "marks": ${c.marks + 10}}]. Print list of names.`, `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "${c.name2}", "marks": ${c.marks + 10}}]\n`, "[s[\"name\"] for s in students]", `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "${c.name2}", "marks": ${c.marks + 10}}]\nprint([s["name"] for s in students])`, `['${c.name}', '${c.name2}']`),
+    px("Medium", "Sort by length", `words = ["python", "py", "code", "learn"]. Print sorted by length.`, "words = [\"python\", \"py\", \"code\", \"learn\"]\n", "sorted(words, key=len)", `words = ["python", "py", "code", "learn"]\nprint(sorted(words, key=len))`, "['py', 'code', 'learn', 'python']"),
+    px("Hard", "Top student", `students = ${c.name} ${c.marks}, ${c.name2} ${c.marks + 12}, Bilal 40 (dicts). Print top student's name.`, `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "${c.name2}", "marks": ${c.marks + 12}}, {"name": "Bilal", "marks": 40}]\n`, "max with key=lambda s: s[\"marks\"]", `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "${c.name2}", "marks": ${c.marks + 12}}, {"name": "Bilal", "marks": 40}]\ntop = max(students, key=lambda s: s["marks"])\nprint(top["name"])`, c.name2),
+    px("Hard", "Passed names joined", `students = ${c.name} ${c.marks}, Bilal 40, ${c.name2} ${c.marks + 10}. Print passed names joined by ", ".`, `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "Bilal", "marks": 40}, {"name": "${c.name2}", "marks": ${c.marks + 10}}]\n`, "\", \".join([...]) with filter.", `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "Bilal", "marks": 40}, {"name": "${c.name2}", "marks": ${c.marks + 10}}]\npassed = [s["name"] for s in students if s["marks"] >= 50]\nprint(", ".join(passed))`, `${[c.name, c.name2].filter((n, i) => [c.marks, c.marks + 10][i] >= 50).join(", ")}`),
+    px("Hard", "Average report", `marks = [${c.marks}, ${c.marks + 10}, ${c.marks + 20}]. Print average rounded to 1 decimal.`, `marks = [${c.marks}, ${c.marks + 10}, ${c.marks + 20}]\n`, "round(sum/len, 1)", `marks = [${c.marks}, ${c.marks + 10}, ${c.marks + 20}]\nprint(round(sum(marks) / len(marks), 1))`, `${(c.marks + 10).toFixed(1)}`)
+  ],
+  functions: (d, c) => [
+    px("Easy", "Greet function", `Define greet(name) printing Hello, ${c.name} when called with "${c.name}".`, "# define greet(name)\n", "def + f-string print.", `def greet(name):\n    print(f"Hello, {name}")\n\ngreet("${c.name}")`, `Hello, ${c.name}`),
+    px("Easy", "Add function", `Define add(a, b) returning a + b. Print add(${c.a}, ${c.b}).`, "# define add(a, b)\n", "return a + b", `def add(a, b):\n    return a + b\n\nprint(add(${c.a}, ${c.b}))`, `${c.a + c.b}`),
+    px("Easy", "Square function", `Define square(n) returning n*n. Print square(${c.b}).`, "# define square(n)\n", "return n * n", `def square(n):\n    return n * n\n\nprint(square(${c.b}))`, `${c.b * c.b}`),
+    px("Medium", "Discount function", `Define discounted(price) returning price * 0.9. Print discounted(${c.price * 10}).`, "# define discounted(price)\n", "return price * 0.9", `def discounted(price):\n    return price * 0.9\n\nprint(discounted(${c.price * 10}))`, `${(c.price * 9).toFixed(1)}`),
+    px("Medium", "Grade function", `Define grade(marks) returning Pass/Fail at 50. Print grade(${c.marks}) and grade(35).`, "# define grade(marks)\n", "if/else with return.", `def grade(marks):\n    if marks >= 50:\n        return "Pass"\n    else:\n        return "Fail"\n\nprint(grade(${c.marks}))\nprint(grade(35))`, `${c.marks >= 50 ? "Pass" : "Fail"}\nFail`),
+    px("Medium", "Default argument", `Define enroll(name, course="Python") printing "Name enrolled in Course". Call enroll("${c.name}") and enroll("${c.name2}", "SEO").`, "# define enroll\n", "Default course=\"Python\".", `def enroll(name, course="Python"):\n    print(f"{name} enrolled in {course}")\n\nenroll("${c.name}")\nenroll("${c.name2}", "SEO")`, `${c.name} enrolled in Python\n${c.name2} enrolled in SEO`),
+    px("Hard", "Area function", `Define rectangle_area(width, height) returning width*height. Print area of ${c.a} by ${c.b}.`, "# define rectangle_area\n", "return width * height", `def rectangle_area(width, height):\n    return width * height\n\nprint(rectangle_area(${c.a}, ${c.b}))`, `${c.a * c.b}`),
+    px("Hard", "Lambda sort", `items = pen 50, bag 1500, book ${c.price} (dicts name/price). Print names cheapest first using lambda key.`, `items = [{"name": "pen", "price": 50}, {"name": "bag", "price": 1500}, {"name": "book", "price": ${c.price}}]\n`, "sorted(..., key=lambda i: i[\"price\"])", `items = [{"name": "pen", "price": 50}, {"name": "bag", "price": 1500}, {"name": "book", "price": ${c.price}}]\nfor item in sorted(items, key=lambda i: i["price"]):\n    print(item["name"])`, `${[["pen",50],["bag",1500],["book",c.price]].sort((x,y)=>x[1]-y[1]).map(x=>x[0]).join("\n")}`),
+    px("Hard", "Is even function", `Define is_even(n) returning True/False. Print is_even(${c.a}) and is_even(${c.a + 1}).`, "# define is_even(n)\n", "return n % 2 == 0", `def is_even(n):\n    return n % 2 == 0\n\nprint(is_even(${c.a}))\nprint(is_even(${c.a + 1}))`, `${c.a % 2 === 0 ? "True" : "False"}\n${(c.a + 1) % 2 === 0 ? "True" : "False"}`)
+  ],
+  intermediate: (d, c) => [
+    px("Easy", "Square root", `Import math and print math.sqrt(${c.b * c.b}).`, "# import math\n", "math.sqrt(n)", `import math\nprint(math.sqrt(${c.b * c.b}))`, `${c.b.toFixed(1)}`),
+    px("Easy", "Write a note", `Write "Day ${d} done" to note.txt, read it back and print it.`, "# write then read\n", "Two with blocks.", `with open("note.txt", "w") as f:\n    f.write("Day ${d} done")\n\nwith open("note.txt") as f:\n    print(f.read())`, `Day ${d} done`),
+    px("Easy", "Catch error", `Try int("abc"); on ValueError print: Invalid number`, "# try/except\n", "except ValueError:", `try:\n    number = int("abc")\nexcept ValueError:\n    print("Invalid number")`, "Invalid number"),
+    px("Medium", "Ceil and floor", `Import math. Print math.ceil(${c.b}.2) and math.floor(${c.b}.8) on separate lines.`, "# import math\n", "ceil up, floor down.", `import math\nprint(math.ceil(${c.b}.2))\nprint(math.floor(${c.b}.8))`, `${c.b + 1}\n${c.b}`),
+    px("Medium", "Safe divide", `Define safe_divide(a, b) returning a/b or "Error" on zero. Print safe_divide(${c.a * 2}, 2) and safe_divide(10, 0).`, "# define safe_divide\n", "try/except ZeroDivisionError.", `def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return "Error"\n\nprint(safe_divide(${c.a * 2}, 2))\nprint(safe_divide(10, 0))`, `${c.a.toFixed(1)}\nError`),
+    px("Medium", "Count file lines", `Write 3 lines (one, two, three) to lines.txt, print number of lines.`, "# write, readlines, count\n", "len(f.readlines())", `with open("lines.txt", "w") as f:\n    f.write("one\\ntwo\\nthree\\n")\n\nwith open("lines.txt") as f:\n    print(len(f.readlines()))`, "3"),
+    px("Hard", "Seeded random", `import random, seed(${d}), print random.randint(1, 100).`, "# import, seed, print\n", "Seed makes result repeatable.", `import random\nrandom.seed(${d})\nprint(random.randint(1, 100))`, `${({36:43,37:88,38:82,39:27,40:59})[d]}`),
+    px("Hard", "Age validator", `Read age; try int conversion and print Age accepted: ${c.a + 10}. On ValueError print Please enter a number.\n(Test input: ${c.a + 10})`, "# try/except with input\n", "int(input(...)) in try.", `try:\n    age = int(input("Age: "))\n    print("Age accepted:", age)\nexcept ValueError:\n    print("Please enter a number")`, `Age accepted: ${c.a + 10}`, `${c.a + 10}`),
+    px("Hard", "Guard empty average", `marks = []. Print No marks yet if empty, else average.`, "marks = []\n", "Check len(marks) == 0.", `marks = []\nif len(marks) == 0:\n    print("No marks yet")\nelse:\n    print(sum(marks) / len(marks))`, "No marks yet")
+  ],
+  oop: (d, c) => [
+    px("Easy", "First object", `Class Student with __init__(name). Create Student("${c.name}") and print s.name.`, "# class Student\n", "self.name = name", `class Student:\n    def __init__(self, name):\n        self.name = name\n\ns = Student("${c.name}")\nprint(s.name)`, c.name),
+    px("Easy", "Introduce method", `Class Student(name) with introduce() printing I am ${c.name}. Create and call.`, "# class with method\n", "print(f\"I am {self.name}\")", `class Student:\n    def __init__(self, name):\n        self.name = name\n    def introduce(self):\n        print(f"I am {self.name}")\n\ns = Student("${c.name}")\ns.introduce()`, `I am ${c.name}`),
+    px("Easy", "Book object", `Class Book(title, pages). Create Book("Python", ${c.price}) and print title and pages on one line.`, "# class Book\n", "Store both attributes.", `class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n\nb = Book("Python", ${c.price})\nprint(b.title, b.pages)`, `Python ${c.price}`),
+    px("Medium", "Result method", `Class Student(name, marks) with result() returning Pass/Fail at 50. Print result for ${c.name} with ${c.marks} marks.`, "# class Student with result\n", "return based on self.marks.", `class Student:\n    def __init__(self, name, marks):\n        self.name = name\n        self.marks = marks\n    def result(self):\n        return "Pass" if self.marks >= 50 else "Fail"\n\ns = Student("${c.name}", ${c.marks})\nprint(s.result())`, `${c.marks >= 50 ? "Pass" : "Fail"}`),
+    px("Medium", "Rectangle", `Class Rectangle(width, height) with area(). Print area of ${c.a} by ${c.b}.`, "# class Rectangle\n", "return self.width * self.height", `class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\n\nprint(Rectangle(${c.a}, ${c.b}).area())`, `${c.a * c.b}`),
+    px("Medium", "Inheritance", `Person(name) with greet() printing Hello, I am ${c.name}. Student(Person) pass. Create and greet.`, "# Person and Student\n", "Student inherits greet.", `class Person:\n    def __init__(self, name):\n        self.name = name\n    def greet(self):\n        print(f"Hello, I am {self.name}")\n\nclass Student(Person):\n    pass\n\nStudent("${c.name}").greet()`, `Hello, I am ${c.name}`),
+    px("Hard", "Bank account", `Class Account(balance) with deposit(amount) only if amount > 0, get_balance(). Start ${c.price * 10}, deposit ${c.b * 100}, deposit -50, print balance.`, "# class Account\n", "Validate amount > 0.", `class Account:\n    def __init__(self, balance):\n        self._balance = balance\n    def deposit(self, amount):\n        if amount > 0:\n            self._balance += amount\n    def get_balance(self):\n        return self._balance\n\nacc = Account(${c.price * 10})\nacc.deposit(${c.b * 100})\nacc.deposit(-50)\nprint(acc.get_balance())`, `${c.price * 10 + c.b * 100}`),
+    px("Hard", "Polymorphism", `Cat.speak() returns Meow, Dog.speak() returns Woof. Loop over both and print speak().`, "# Cat and Dog\n", "Same method name.", `class Cat:\n    def speak(self):\n        return "Meow"\n\nclass Dog:\n    def speak(self):\n        return "Woof"\n\nfor animal in [Cat(), Dog()]:\n    print(animal.speak())`, "Meow\nWoof"),
+    px("Hard", "Course class", `Class Course(title) with students list, enroll(name), count(). Enroll ${c.name} and ${c.name2}, print count.`, "# class Course\n", "append in enroll.", `class Course:\n    def __init__(self, title):\n        self.title = title\n        self.students = []\n    def enroll(self, name):\n        self.students.append(name)\n    def count(self):\n        return len(self.students)\n\ncourse = Course("Python")\ncourse.enroll("${c.name}")\ncourse.enroll("${c.name2}")\nprint(course.count())`, "2")
+  ],
+  jsonapi: (d, c) => [
+    px("Easy", "Dict to JSON", `import json. Print json.dumps({"city": "${c.city}"}).`, "# import json\n", "json.dumps({...})", `import json\nprint(json.dumps({"city": "${c.city}"}))`, `{"city": "${c.city}"}`),
+    px("Easy", "JSON to dict", `import json. Parse '{"marks": ${c.marks}}' and print marks.`, "# import json, parse\n", "json.loads(...)[\"marks\"]", `import json\ndata = json.loads('{"marks": ${c.marks}}')\nprint(data["marks"])`, `${c.marks}`),
+    px("Easy", "API record", `data = {"city": "${c.city}", "temp": ${c.b + 25}}. Print: ${c.city}: ${c.b + 25}C`, `data = {"city": "${c.city}", "temp": ${c.b + 25}}\n`, "f-string with data fields.", `data = {"city": "${c.city}", "temp": ${c.b + 25}}\nprint(f"{data['city']}: {data['temp']}C")`, `${c.city}: ${c.b + 25}C`),
+    px("Medium", "Save JSON file", `Save [{"name": "${c.name}"}, {"name": "${c.name2}"}] to students.json, load back, print second name.`, "# import json, save, load\n", "json.dump / json.load.", `import json\nstudents = [{"name": "${c.name}"}, {"name": "${c.name2}"}]\nwith open("students.json", "w") as f:\n    json.dump(students, f)\n\nwith open("students.json") as f:\n    data = json.load(f)\nprint(data[1]["name"])`, c.name2),
+    px("Medium", "Active users", `users = ${c.name} active, Bilal inactive, ${c.name2} active (dicts name/active). Print active names.`, `users = [{"name": "${c.name}", "active": True}, {"name": "Bilal", "active": False}, {"name": "${c.name2}", "active": True}]\n`, "Loop with if user[\"active\"].", `users = [{"name": "${c.name}", "active": True}, {"name": "Bilal", "active": False}, {"name": "${c.name2}", "active": True}]\nfor user in users:\n    if user["active"]:\n        print(user["name"])`, `${c.name}\n${c.name2}`),
+    px("Medium", "Counter tool", `from collections import Counter. Print dict(Counter(["a", "b", "a", "a"])).`, "# import Counter\n", "dict(Counter([...]))", `from collections import Counter\nprint(dict(Counter(["a", "b", "a", "a"])))`, "{'a': 3, 'b': 1}"),
+    px("Hard", "Top post", `posts = SEO ${c.marks}, Python ${c.marks + 40}, Design 40 (title/likes). Print top title using max key.`, `posts = [{"title": "SEO", "likes": ${c.marks}}, {"title": "Python", "likes": ${c.marks + 40}}, {"title": "Design", "likes": 40}]\n`, "max(..., key=lambda p: p[\"likes\"])", `posts = [{"title": "SEO", "likes": ${c.marks}}, {"title": "Python", "likes": ${c.marks + 40}}, {"title": "Design", "likes": 40}]\ntop = max(posts, key=lambda p: p["likes"])\nprint(top["title"])`, "Python"),
+    px("Hard", "Date plus days", `from datetime import date, timedelta. Print date(2026, 12, 21) + timedelta(days=${c.b}).`, "# import date, timedelta\n", "Add timedelta.", `from datetime import date, timedelta\nprint(date(2026, 12, 21) + timedelta(days=${c.b}))`, `${new Date(Date.UTC(2026, 11, 21 + c.b)).toISOString().slice(0, 10)}`),
+    px("Hard", "Mean marks", `import statistics. Print statistics.mean([${c.marks}, ${c.marks + 10}, ${c.marks + 20}]).`, "# import statistics\n", "statistics.mean([...])", `import statistics\nprint(statistics.mean([${c.marks}, ${c.marks + 10}, ${c.marks + 20}]))`, `${c.marks + 10}`)
+  ],
+  projects: (d, c) => [
+    px("Easy", "Project plan", `Print three lines: Project: Day ${d} App / Input: user data / Output: report`, "# print the plan\n", "Three print() calls.", `print("Project: Day ${d} App")\nprint("Input: user data")\nprint("Output: report")`, `Project: Day ${d} App\nInput: user data\nOutput: report`),
+    px("Easy", "Steps with numbers", `steps = ["Plan", "Code", "Test"]. Print numbered steps using enumerate.`, "steps = [\"Plan\", \"Code\", \"Test\"]\n", "enumerate(steps, 1)", `steps = ["Plan", "Code", "Test"]\nfor i, step in enumerate(steps, 1):\n    print(f"{i}. {step}")`, "1. Plan\n2. Code\n3. Test"),
+    px("Easy", "Feature list", `features = ["login", "quiz", "report"]. Print each feature on its own line.`, "features = [\"login\", \"quiz\", \"report\"]\n", "Loop and print.", `features = ["login", "quiz", "report"]\nfor feature in features:\n    print(feature)`, "login\nquiz\nreport"),
+    px("Medium", "Mini calculator", `Define calculate(a, op, b) for + and *. Print calculate(${c.a}, "+", ${c.b}) and calculate(${c.a}, "*", ${c.b}).`, "# define calculate\n", "if/elif on op.", `def calculate(a, op, b):\n    if op == "+":\n        return a + b\n    elif op == "*":\n        return a * b\n\nprint(calculate(${c.a}, "+", ${c.b}))\nprint(calculate(${c.a}, "*", ${c.b}))`, `${c.a + c.b}\n${c.a * c.b}`),
+    px("Medium", "Score report", `students = ${c.name} ${c.marks}, ${c.name2} ${c.marks + 10}. Print Name: marks lines.`, `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "${c.name2}", "marks": ${c.marks + 10}}]\n`, "Loop with f-string.", `students = [{"name": "${c.name}", "marks": ${c.marks}}, {"name": "${c.name2}", "marks": ${c.marks + 10}}]\nfor s in students:\n    print(f"{s['name']}: {s['marks']}")`, `${c.name}: ${c.marks}\n${c.name2}: ${c.marks + 10}`),
+    px("Medium", "Expense total", `expenses amounts ${c.price}, ${c.b * 100}, 500 in dicts. Print total.`, `expenses = [{"amount": ${c.price}}, {"amount": ${c.b * 100}}, {"amount": 500}]\n`, "sum(e[\"amount\"] ...)", `expenses = [{"amount": ${c.price}}, {"amount": ${c.b * 100}}, {"amount": 500}]\nprint(sum(e["amount"] for e in expenses))`, `${c.price + c.b * 100 + 500}`),
+    px("Hard", "Full report", `Define report(students) printing Name: marks (Pass/Fail) then average rounded to 1 decimal. Use ${c.name} ${c.marks}, Bilal 40, ${c.name2} ${c.marks + 10}.`, "# define report(students)\n", "Loop, status, round average.", `def report(students):\n    for s in students:\n        status = "Pass" if s["marks"] >= 50 else "Fail"\n        print(f"{s['name']}: {s['marks']} ({status})")\n    average = sum(s["marks"] for s in students) / len(students)\n    print(f"Average: {round(average, 1)}")\n\nreport([{"name": "${c.name}", "marks": ${c.marks}}, {"name": "Bilal", "marks": 40}, {"name": "${c.name2}", "marks": ${c.marks + 10}}])`, `${c.name}: ${c.marks} (${c.marks >= 50 ? "Pass" : "Fail"})\nBilal: 40 (Fail)\n${c.name2}: ${c.marks + 10} (${c.marks + 10 >= 50 ? "Pass" : "Fail"})\nAverage: ${(((c.marks * 2 + 50) / 3)).toFixed(1)}`),
+    px("Hard", "Quiz scorer", `questions answers are 4 and Islamabad; given answers 4 and Lahore. Print Score: 1/2 using zip loop.`, "questions = [{\"answer\": \"4\"}, {\"answer\": \"Islamabad\"}]\nanswers = [\"4\", \"Lahore\"]\n", "zip + count matches.", `questions = [{"answer": "4"}, {"answer": "Islamabad"}]\nanswers = ["4", "Lahore"]\nscore = 0\nfor item, given in zip(questions, answers):\n    if given == item["answer"]:\n        score += 1\nprint(f"Score: {score}/{len(questions)}")`, "Score: 1/2"),
+    px("Hard", "Contact search", `contacts = {"${c.name}": "0300-111", "${c.name2}": "0300-222"}. Print ${c.name2}'s number via .get, and Guest via .get default Not found.`, `contacts = {"${c.name}": "0300-111", "${c.name2}": "0300-222"}\n`, ".get(key, \"Not found\")", `contacts = {"${c.name}": "0300-111", "${c.name2}": "0300-222"}\nprint(contacts.get("${c.name2}", "Not found"))\nprint(contacts.get("Guest", "Not found"))`, "0300-222\nNot found")
+  ]
+};
+
+// ===== Lesson poll at the end of every day =====
+// A LinkedIn-style poll: vote first, then see the best answer with explanation.
+const LESSON_POLLS = {
+  print: { q: "Poll: Which is the clearest way to show a student's name and marks?", options: ["print(name, marks)", "print(name + marks)", "echo(name, marks)", "show(name, marks)"], best: 0, why: "print() with commas adds spaces and handles different types safely." },
+  variables: { q: "Poll: Which variable name is best for a student's total marks?", options: ["x", "total_marks", "TotalMarks123", "marks total"], best: 1, why: "snake_case names that describe the data make code readable." },
+  input: { q: "Poll: A student reads age with input() and adds 1, but it crashes. Why?", options: ["input() is broken", "input() returns text — convert with int() first", "Age must be a float", "print() is missing"], best: 1, why: "input() always returns a string; maths needs int() conversion." },
+  operators: { q: "Poll: 29 students, rows of 5. Which operator finds students left over?", options: ["//", "/", "%", "**"], best: 2, why: "% gives the remainder — exactly the leftover count." },
+  strings: { q: "Poll: Cleanest way to build 'Ali scored 85' from variables?", options: ["f-string", "Many + joins", "print with commas only", "len()"], best: 0, why: "f-strings are readable and handle types automatically." },
+  foundation: { q: "Poll: What should a beginner do first when code shows an error?", options: ["Rewrite everything", "Read the error message and line number", "Delete the file", "Skip the lesson"], best: 1, why: "The error name and line usually point straight at the fix." },
+  conditions: { q: "Poll: For grades A/B/C/Fail, which order of checks is correct?", options: ["Lowest first", "Highest first with elif", "Any order", "Only else"], best: 1, why: "Checking highest first stops a B student matching the C branch." },
+  loops: { q: "Poll: You must repeat an action for each name in a list. Best tool?", options: ["if statement", "for loop", "print() ten times", "A variable"], best: 1, why: "A for loop visits every item, however long the list is." },
+  lists: { q: "Poll: Which structure keeps marks in order and allows changes?", options: ["List", "Set", "String", "Boolean"], best: 0, why: "Lists are ordered and changeable — perfect for marks." },
+  dicts: { q: "Poll: Safest way to read a dictionary value that may be missing?", options: ["dict[key] always", ".get(key, default)", "len(dict)", "sorted(dict)"], best: 1, why: ".get() returns your default instead of crashing." },
+  data: { q: "Poll: Best way to get only passed marks from a list?", options: ["List comprehension with if", "Delete items one by one", "Print everything", "Use a tuple"], best: 0, why: "[m for m in marks if m >= 50] is short and clear." },
+  functions: { q: "Poll: Why return a value instead of only printing inside a function?", options: ["Printing is faster", "Returned values can be reused and tested", "Return looks professional", "No difference"], best: 1, why: "return gives data back for storing, checking and reuse." },
+  intermediate: { q: "Poll: User typed letters where a number was expected. Best response?", options: ["Crash with traceback", "try/except with a friendly message", "Ignore the user", "Restart Python"], best: 1, why: "Handling ValueError keeps the program helpful and alive." },
+  oop: { q: "Poll: A class is best described as…", options: ["A single object", "A blueprint for objects", "A loop", "A file"], best: 1, why: "Objects are built from the class blueprint." },
+  jsonapi: { q: "Poll: An API response arrives as JSON text. First step in Python?", options: ["json.loads() to get Python data", "Print it raw", "Save as .py", "Use len()"], best: 0, why: "loads() turns JSON text into dicts and lists you can use." },
+  projects: { q: "Poll: What makes a student project portfolio-worthy?", options: ["Longest code", "A complete working program solving a real problem", "Copied tutorial code", "Many colours"], best: 1, why: "Complete, working and useful beats long or copied." }
+};
+function buildLessonPoll(day) {
+  const poll = LESSON_POLLS[familyForDay(day)];
+  return { question: poll.q, options: poll.options, bestIndex: poll.best, explanation: poll.why };
+}
+
+// ===== Small project every 5 days, combining the previous lessons =====
+const MINI_PROJECTS = {
+  5: { title: "Student Introduction Card", urdu: "طالب علم کا تعارفی کارڈ", brief: "Combine print, variables, types and input: read a name and city, then print a neat introduction card.", tasks: ["Read name and city with input()", "Store course = \"Python\" in a variable", "Print a 4-line card with borders"], starter: "name = input(\"Name: \")\ncity = input(\"City: \")\ncourse = \"Python\"\n# print the card\n", hint: "Use f-strings for each line.", solution: "name = input(\"Name: \")\ncity = input(\"City: \")\ncourse = \"Python\"\nprint(\"----------\")\nprint(f\"Name: {name}\")\nprint(f\"City: {city}\")\nprint(f\"Course: {course}\")\nprint(\"----------\")", expectedOutput: "----------\nName: Ali\nCity: Multan\nCourse: Python\n----------", inputValues: "Ali\nMultan" },
+  10: { title: "Shop Bill Maker", urdu: "دکان کا بل", brief: "Combine input, conversion, operators and f-strings: read item, price and quantity; print a bill with 10% discount.", tasks: ["Read item, price, qty", "Convert price/qty to numbers", "Print total and discounted total"], starter: "item = input(\"Item: \")\nprice = int(input(\"Price: \"))\nqty = int(input(\"Qty: \"))\n# calculate and print\n", hint: "total = price * qty; final = total * 0.9", solution: "item = input(\"Item: \")\nprice = int(input(\"Price: \"))\nqty = int(input(\"Qty: \"))\ntotal = price * qty\nprint(f\"{qty} x {item} = Rs {total}\")\nprint(f\"After 10% discount: Rs {total * 0.9}\")", expectedOutput: "3 x Notebook = Rs 750\nAfter 10% discount: Rs 675.0", inputValues: "Notebook\n250\n3" },
+  15: { title: "Grade & Eligibility Checker", urdu: "گریڈ اور اہلیت", brief: "Combine comparisons, if/elif and logical operators: read marks and age, print grade and scholarship eligibility.", tasks: ["Read marks and age", "Grade A/B/C/Fail with elif", "Eligible if marks >= 75 and age <= 20"], starter: "marks = int(input(\"Marks: \"))\nage = int(input(\"Age: \"))\n# grade + eligibility\n", hint: "Check highest grade first; combine with and.", solution: "marks = int(input(\"Marks: \"))\nage = int(input(\"Age: \"))\nif marks >= 90:\n    grade = \"A\"\nelif marks >= 75:\n    grade = \"B\"\nelif marks >= 50:\n    grade = \"C\"\nelse:\n    grade = \"Fail\"\nprint(f\"Grade: {grade}\")\nif marks >= 75 and age <= 20:\n    print(\"Scholarship: Eligible\")\nelse:\n    print(\"Scholarship: Not eligible\")", expectedOutput: "Grade: B\nScholarship: Eligible", inputValues: "82\n19" },
+  20: { title: "Multiplication Table & Sum", urdu: "پہاڑہ اور مجموعہ", brief: "Combine for/while loops: print the table of a number up to 5, then the sum 1..10.", tasks: ["Read a number", "Loop 1..5 printing the table", "Loop to add 1..10 and print sum"], starter: "n = int(input(\"Number: \"))\n# table loop, then sum loop\n", hint: "Two loops: table, then total += i.", solution: "n = int(input(\"Number: \"))\nfor i in range(1, 6):\n    print(f\"{n} x {i} = {n * i}\")\ntotal = 0\nfor i in range(1, 11):\n    total += i\nprint(f\"Sum 1 to 10: {total}\")", expectedOutput: "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\nSum 1 to 10: 55", inputValues: "7" },
+  25: { title: "Class Marks Analyser", urdu: "کلاس کے نمبروں کا جائزہ", brief: "Combine lists, tuples, sets and dictionaries: analyse marks and report highest, average and unique grades count.", tasks: ["Use the given marks list", "Print highest and average", "Print how many unique marks"], starter: "marks = [85, 92, 85, 67, 92, 74]\n# analyse here\n", hint: "max(), sum()/len(), len(set(marks)).", solution: "marks = [85, 92, 85, 67, 92, 74]\nprint(f\"Highest: {max(marks)}\")\nprint(f\"Average: {round(sum(marks) / len(marks), 1)}\")\nprint(f\"Unique marks: {len(set(marks))}\")", expectedOutput: "Highest: 92\nAverage: 82.5\nUnique marks: 4", inputValues: "" },
+  30: { title: "Student Report Generator", urdu: "طلبہ کی رپورٹ", brief: "Combine dicts, comprehensions and sorting: print students by marks, highest first, with Pass/Fail.", tasks: ["Use list of student dicts", "Sort by marks descending", "Print name, marks, status"], starter: "students = [{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Bilal\", \"marks\": 40}, {\"name\": \"Sara\", \"marks\": 92}]\n# sort and report\n", hint: "sorted(..., key=lambda s: s[\"marks\"], reverse=True)", solution: "students = [{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Bilal\", \"marks\": 40}, {\"name\": \"Sara\", \"marks\": 92}]\nfor s in sorted(students, key=lambda s: s[\"marks\"], reverse=True):\n    status = \"Pass\" if s[\"marks\"] >= 50 else \"Fail\"\n    print(f\"{s['name']}: {s['marks']} ({status})\")", expectedOutput: "Sara: 92 (Pass)\nAli: 85 (Pass)\nBilal: 40 (Fail)", inputValues: "" },
+  35: { title: "Reusable Marks Toolkit", urdu: "نمبروں کے اوزار", brief: "Combine functions, parameters, return and lambda: build grade(), average() and top_student() helpers.", tasks: ["grade(marks) returns A/B/C/Fail", "average(marks list) returns rounded average", "Print grade and average for sample data"], starter: "# define grade() and average()\nmarks = [85, 92, 67]\n", hint: "Return values, then print outside.", solution: "def grade(marks):\n    if marks >= 90:\n        return \"A\"\n    elif marks >= 75:\n        return \"B\"\n    elif marks >= 50:\n        return \"C\"\n    return \"Fail\"\n\ndef average(values):\n    return round(sum(values) / len(values), 1)\n\nmarks = [85, 92, 67]\nprint(f\"Top grade: {grade(max(marks))}\")\nprint(f\"Average: {average(marks)}\")", expectedOutput: "Top grade: A\nAverage: 81.3", inputValues: "" },
+  40: { title: "Safe Data Saver", urdu: "محفوظ ڈیٹا", brief: "Combine modules, files and exceptions: save a score to a file, read it back, handle a bad number safely.", tasks: ["Write score to score.txt", "Read and convert with try/except", "Print the saved score"], starter: "import math\n# save, read, convert safely\n", hint: "with open for write/read; int() inside try.", solution: "with open(\"score.txt\", \"w\") as f:\n    f.write(\"95\")\n\nwith open(\"score.txt\") as f:\n    text = f.read()\n\ntry:\n    score = int(text)\n    print(f\"Saved score: {score}\")\nexcept ValueError:\n    print(\"Saved data is not a number\")", expectedOutput: "Saved score: 95", inputValues: "" },
+  45: { title: "Student Class System", urdu: "طالب علم کلاس نظام", brief: "Combine OOP, constructors, inheritance and encapsulation: Person → Student with a result method.", tasks: ["Person with name and greet()", "Student inherits, adds marks", "result() returns Pass/Fail"], starter: "# Person and Student classes\n", hint: "super().__init__(name) in Student.", solution: "class Person:\n    def __init__(self, name):\n        self.name = name\n    def greet(self):\n        print(f\"Assalamu alaikum, I am {self.name}\")\n\nclass Student(Person):\n    def __init__(self, name, marks):\n        super().__init__(name)\n        self._marks = marks\n    def result(self):\n        return \"Pass\" if self._marks >= 50 else \"Fail\"\n\ns = Student(\"Sara\", 92)\ns.greet()\nprint(f\"Result: {s.result()}\")", expectedOutput: "Assalamu alaikum, I am Sara\nResult: Pass", inputValues: "" },
+  50: { title: "JSON Student Database", urdu: "JSON ڈیٹا بیس", brief: "Combine OOP-era data skills with JSON: save students to JSON, load them, print the top student.", tasks: ["Save students list as JSON", "Load it back", "Print top student by marks"], starter: "import json\nstudents = [{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Sara\", \"marks\": 92}]\n# save, load, report\n", hint: "json.dump/load + max with key.", solution: "import json\nstudents = [{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Sara\", \"marks\": 92}]\nwith open(\"students.json\", \"w\") as f:\n    json.dump(students, f)\n\nwith open(\"students.json\") as f:\n    data = json.load(f)\n\ntop = max(data, key=lambda s: s[\"marks\"])\nprint(f\"Top student: {top['name']} ({top['marks']})\")", expectedOutput: "Top student: Sara (92)", inputValues: "" },
+  55: { title: "Contact & Quiz Combo", urdu: "رابطے اور کوئز", brief: "Combine project skills: a contact lookup plus a one-question quiz score.", tasks: ["Contacts dict with .get lookup", "Quiz question checked from input", "Print contact and score"], starter: "contacts = {\"Ali\": \"0300-111\", \"Sara\": \"0300-222\"}\n# lookup + quiz\n", hint: ".get with default; compare lower-cased answer.", solution: "contacts = {\"Ali\": \"0300-111\", \"Sara\": \"0300-222\"}\nprint(\"Sara:\", contacts.get(\"Sara\", \"Not found\"))\nanswer = input(\"Capital of Pakistan? \")\nscore = 1 if answer.lower() == \"islamabad\" else 0\nprint(f\"Quiz score: {score}/1\")", expectedOutput: "Sara: 0300-222\nQuiz score: 1/1", inputValues: "Islamabad" },
+  60: { title: "Final Capstone: Class Report App", urdu: "آخری بڑا پروجیکٹ", brief: "Everything together: functions, data, sorting, status and average in one complete report app.", tasks: ["report(students) function", "Sorted by marks, Pass/Fail status", "Class average and passed count"], starter: "# define report(students) and call it\n", hint: "Reuse your Day 59 report and add passed count.", solution: "def report(students):\n    for s in sorted(students, key=lambda s: s[\"marks\"], reverse=True):\n        status = \"Pass\" if s[\"marks\"] >= 50 else \"Fail\"\n        print(f\"{s['name']}: {s['marks']} ({status})\")\n    average = sum(s[\"marks\"] for s in students) / len(students)\n    passed = len([s for s in students if s[\"marks\"] >= 50])\n    print(f\"Average: {round(average, 1)}\")\n    print(f\"Passed: {passed}/{len(students)}\")\n\nreport([{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Bilal\", \"marks\": 40}, {\"name\": \"Sara\", \"marks\": 92}])", expectedOutput: "Sara: 92 (Pass)\nAli: 85 (Pass)\nBilal: 40 (Fail)\nAverage: 72.3\nPassed: 2/3", inputValues: "" }
+};
