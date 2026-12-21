@@ -8,7 +8,7 @@ Three levels in one app: **Py-Aura for Beginners** (Days 1–30, video-first), *
 
 Py-Aura (formerly PyMaster) is a free, interactive 90-day Python learning app built for Urdu-speaking students. Every day follows the same honest loop: **watch the video segment → understand the example → solve the problem yourself → check your output → pass the quiz**. No lesson is complete without writing real code.
 
-**Live app:** https://mwaseem121.github.io/py-aura-60-days/
+**Live app:** https://mwaseem121.github.io/py-aura-90-days/
 
 ## What is inside
 
@@ -32,7 +32,7 @@ Py-Aura (formerly PyMaster) is a free, interactive 90-day Python learning app bu
 ## Project structure
 
 ```text
-py-aura-60-days/  (repository name kept so existing links keep working)
+py-aura-90-days/
 ├── index.html              # App shell: dashboard, roadmap, lesson, playground, progress, certificate
 ├── assets/
 │   ├── py-aura-logo.svg    # Py-Aura logo
