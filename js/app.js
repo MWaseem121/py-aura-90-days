@@ -18,6 +18,7 @@ let userState = {
   solvedProjects: [],
   activity: {},
   reminder: { time: "20:00", phone: "", notifiedDate: "" },
+  profile: null,
   version: 3,
   drafts: {},
   xp: 0,
@@ -165,21 +166,21 @@ function updateHeaderStats() {
 }
 
 function nextIncompleteDay() {
-  for (let d = 1; d <= 60; d++) if (!userState.completedDays.includes(d)) return d;
-  return 60;
+  for (let d = 1; d <= 90; d++) if (!userState.completedDays.includes(d)) return d;
+  return 90;
 }
 
 // ---------- Dashboard ----------
 function renderDashboard() {
   const completedCount = userState.completedDays.length;
-  document.getElementById("statDaysCompleted").textContent = `${completedCount} / 60`;
-  document.getElementById("statCourseProgress").textContent = `${Math.round(completedCount / 60 * 100)}%`;
-  document.getElementById("statExercisesPassed").textContent = `${userState.solvedExercises.length} / 720`;
+  document.getElementById("statDaysCompleted").textContent = `${completedCount} / 90`;
+  document.getElementById("statCourseProgress").textContent = `${Math.round(completedCount / 90 * 100)}%`;
+  document.getElementById("statExercisesPassed").textContent = `${userState.solvedExercises.length} / 1080`;
   document.getElementById("statTotalXp").textContent = userState.xp;
   const nextDay = nextIncompleteDay();
   const continueBtn = document.getElementById("heroContinueBtn");
-  continueBtn.textContent = completedCount === 60 ? "Course complete — view certificate 🎓" : `Continue Day ${String(nextDay).padStart(2, "0")}: ${SYLLABUS_TITLES[nextDay - 1]}`;
-  continueBtn.onclick = () => completedCount === 60 ? switchView("view-certificate") : openDay(nextDay);
+  continueBtn.textContent = completedCount === 90 ? "Course complete — view certificate 🎓" : `Continue Day ${String(nextDay).padStart(2, "0")}: ${SYLLABUS_TITLES[nextDay - 1]}`;
+  continueBtn.onclick = () => completedCount === 90 ? switchView("view-certificate") : openDay(nextDay);
 
   document.getElementById("dashboardMilestones").innerHTML = PHASES.map(phase => {
     const start = (phase.id - 1) * 10 + 1;
@@ -311,8 +312,8 @@ function renderLessonWorkspace(dayNum) {
   const prev = document.getElementById("prevDayBtn");
   const next = document.getElementById("nextDayBtn");
   prev.disabled = dayNum <= 1; prev.onclick = () => openDay(dayNum - 1);
-  next.disabled = dayNum >= 60 || !isDayUnlocked(dayNum + 1);
-  next.textContent = dayNum < 60 && !isDayUnlocked(dayNum + 1) ? "Next Day 🔒" : "Next Day →";
+  next.disabled = dayNum >= 90 || !isDayUnlocked(dayNum + 1);
+  next.textContent = dayNum < 90 && !isDayUnlocked(dayNum + 1) ? "Next Day 🔒" : "Next Day →";
   next.onclick = () => openDay(dayNum + 1);
 }
 
@@ -548,7 +549,7 @@ function completeDay(dayNum) {
   userState.completedDays.push(dayNum);
   userState.xp += 50;
   recordActivity(50);
-  if (dayNum < 60) userState.currentDay = dayNum + 1;
+  if (dayNum < 90) userState.currentDay = dayNum + 1;
   saveState();
   renderLessonWorkspace(dayNum);
 }
@@ -602,9 +603,9 @@ function setupPlayground() {
 
 // ---------- Analytics, badges, backup ----------
 function renderAnalytics() {
-  document.getElementById("analyticsDays").textContent = `${userState.completedDays.length} / 60`;
-  document.getElementById("analyticsExercises").textContent = `${userState.solvedExercises.length} / 720`;
-  document.getElementById("analyticsQuizzes").textContent = `${userState.passedQuizzes.length} / 60`;
+  document.getElementById("analyticsDays").textContent = `${userState.completedDays.length} / 90`;
+  document.getElementById("analyticsExercises").textContent = `${userState.solvedExercises.length} / 1080`;
+  document.getElementById("analyticsQuizzes").textContent = `${userState.passedQuizzes.length} / 90`;
   document.getElementById("analyticsXp").textContent = userState.xp;
   document.getElementById("analyticsStreak").textContent = `${userState.streak || 0} day streak`;
 
@@ -618,11 +619,16 @@ function renderAnalytics() {
     { name: "Problem Solver", desc: "Solve 10 problems", unlocked: userState.solvedExercises.length >= 10 },
     { name: "Code Runner", desc: "Solve 100 problems", unlocked: userState.solvedExercises.length >= 100 },
     { name: "Century", desc: "Solve 300 problems", unlocked: userState.solvedExercises.length >= 300 },
-    { name: "All Problems", desc: "Solve all 720 problems", unlocked: userState.solvedExercises.length >= 720 },
-    { name: "Quiz Master", desc: "Pass 30 quizzes", unlocked: userState.passedQuizzes.length >= 30 },
+    { name: "All Problems", desc: "Solve all 1080 problems", unlocked: userState.solvedExercises.length >= 1080 },
+    { name: "Quiz Master", desc: "Pass 45 quizzes", unlocked: userState.passedQuizzes.length >= 45 },
+    { name: "Project Builder", desc: "Complete 9 mini projects", unlocked: userState.solvedProjects.length >= 9 },
+    { name: "Poll Voter", desc: "Vote in 45 lesson polls", unlocked: Object.keys(userState.pollsVoted).length >= 45 },
+    { name: "Beginner Graduate", desc: "Complete Py-Aura for Beginners (30 days)", unlocked: levelProgress(LEVELS[0]) === 30 },
+    { name: "Intermediate Graduate", desc: "Complete Py-Aura for Intermediate (30 days)", unlocked: levelProgress(LEVELS[1]) === 30 },
+    { name: "Advanced Graduate", desc: "Complete Py-Aura for Advanced (30 days)", unlocked: levelProgress(LEVELS[2]) === 30 },
     { name: "7-Day Streak", desc: "Learn 7 days in a row", unlocked: (userState.streak || 0) >= 7 },
     ...PHASES.map(p => ({ name: p.title.split("—")[1].trim(), desc: `Complete ${p.range}`, unlocked: phaseDone(p.id) })),
-    { name: "Py-Aura Graduate", desc: "Complete all 60 days", unlocked: userState.completedDays.length === 60 }
+    { name: "Py-Aura Graduate", desc: "Complete all 90 days", unlocked: userState.completedDays.length === 90 }
   ];
   renderGraphInto("analyticsGraphs");
   document.getElementById("badgesGrid").innerHTML = badges.map(b =>
@@ -672,16 +678,16 @@ function renderCertificate() {
   };
   document.getElementById("certDisplayName").textContent = userState.studentName;
   const done = userState.completedDays.length;
-  const unlocked = done === 60;
+  const unlocked = done === 90;
   document.getElementById("certStatsSummary").textContent =
-    `Completed ${done}/60 days • ${userState.solvedExercises.length}/720 problems solved • ${userState.passedQuizzes.length}/60 quizzes passed • ${userState.xp} XP`;
+    `Completed ${done}/90 days • ${userState.solvedExercises.length}/1080 problems • ${userState.solvedProjects.length}/18 mini projects • ${userState.passedQuizzes.length}/90 quizzes • ${Object.keys(userState.pollsVoted).length}/90 polls • ${userState.xp} XP`;
   document.getElementById("certDate").textContent = unlocked
     ? "Issued: " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
     : "";
   const lock = document.getElementById("certLockMessage");
   lock.textContent = unlocked
     ? "🎓 Course complete — your certificate is unlocked. Add your name and print or save as PDF."
-    : `🔒 Certificate unlocks after all 60 days are complete. ${60 - done} day${60 - done === 1 ? "" : "s"} remaining — keep going, one day at a time.`;
+    : `🔒 Certificate unlocks after all 90 days are complete. ${90 - done} day${90 - done === 1 ? "" : "s"} remaining — keep going, one day at a time.`;
   document.getElementById("certificateFrame").classList.toggle("locked-cert", !unlocked);
   document.getElementById("printCertBtn").disabled = !unlocked;
 }
@@ -755,13 +761,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // ===== Three levels, graphs, poll, mini project, reminder =====
 const LEVELS = [
-  { id: 1, name: "Py-Aura for Beginners", urdu: "ابتدائی", days: "Days 1–20", start: 1, end: 20,
-    structure: "Video-first • Urdu summary • 12 guided problems • poll • mini project every 5 days",
+  { id: 1, name: "Py-Aura for Beginners", urdu: "ابتدائی", days: "Days 1–30", start: 1, end: 30,
+    structure: "Video-first • Urdu summary • 12 guided problems • poll • mini project every 5 days • bridge preview of Intermediate at the end",
     focus: "Print, variables, input, strings, conditions and loops — confidence first." },
-  { id: 2, name: "Py-Aura for Intermediate Learners", urdu: "درمیانہ", days: "Days 21–40", start: 21, end: 40,
-    structure: "Problem-first • data structures • functions • files & error handling • bigger mini projects",
+  { id: 2, name: "Py-Aura for Intermediate Learners", urdu: "درمیانہ", days: "Days 31–60", start: 31, end: 60,
+    structure: "Problem-first • data structures • functions • files & error handling • bigger mini projects • bridge preview of Advanced at the end",
     focus: "Lists, dictionaries, comprehensions, reusable functions and safe programs." },
-  { id: 3, name: "Py-Aura for Advanced Learners", urdu: "اعلیٰ", days: "Days 41–60", start: 41, end: 60,
+  { id: 3, name: "Py-Aura for Advanced Learners", urdu: "اعلیٰ", days: "Days 61–90", start: 61, end: 90,
     structure: "Project-first • OOP design • JSON & APIs • capstone • portfolio-ready apps",
     focus: "Classes, inheritance, real data and complete applications." }
 ];
@@ -776,14 +782,14 @@ function renderLevels() {
   if (!el) return;
   el.innerHTML = LEVELS.map(level => {
     const done = levelProgress(level);
-    const locked = level.id > 1 && levelProgress(LEVELS[level.id - 2]) < 20;
+    const locked = level.id > 1 && levelProgress(LEVELS[level.id - 2]) < 30;
     return `<div class="level-card ${locked ? "locked" : ""}">
       <div class="level-card-head"><strong>Level ${level.id} • ${level.name}</strong><span class="urdu" dir="rtl">${level.urdu}</span></div>
       <div class="muted small">${level.days} ${locked ? "• 🔒 complete previous level first" : ""}</div>
       <p class="small">${level.focus}</p>
       <p class="muted small">${level.structure}</p>
-      <div class="progress-track"><div class="progress-fill" style="width:${done * 5}%"></div></div>
-      <div class="muted small">${done}/20 days • ${done * 5}%</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round(done / 30 * 100)}%"></div></div>
+      <div class="muted small">${done}/30 days • ${Math.round(done / 30 * 100)}%</div>
     </div>`;
   }).join("");
 }
@@ -808,14 +814,14 @@ function renderGraphInto(elementId) {
     for (let d = start; d < start + 10; d++) if (userState.completedDays.includes(d)) done++;
     return barRow(`Phase ${phase.id}`, done, 10, "/10 days");
   }).join("");
-  const levelBars = LEVELS.map(level => barRow(`${level.name}`, levelProgress(level), 20, "/20 days")).join("");
+  const levelBars = LEVELS.map(level => barRow(`${level.name}`, levelProgress(level), 30, "/30 days")).join("");
   const partTotals = [0, 0, 0];
   userState.solvedExercises.forEach(id => {
     const m = id.match(/_e(\d+)$/);
     if (m) partTotals[Math.floor((Number(m[1]) - 1) / 4)]++;
   });
   const partBars = ["Easy problems", "Medium problems", "Hard problems"]
-    .map((label, i) => barRow(label, partTotals[i], 240, "/240")).join("");
+    .map((label, i) => barRow(label, partTotals[i], 360, "/360")).join("");
   const days14 = [];
   for (let i = 13; i >= 0; i--) {
     const key = todayKey(-i);
@@ -833,7 +839,7 @@ function renderGraphInto(elementId) {
       <div><h4 class="sub-head">By level — درجے کے مطابق</h4>${levelBars}</div>
       <div><h4 class="sub-head">By phase</h4>${phaseBars}</div>
       <div><h4 class="sub-head">Problems by part</h4>${partBars}
-        <p class="muted small">Mini projects: ${userState.solvedProjects.length}/12 • Polls voted: ${Object.keys(userState.pollsVoted).length}/60 • Streak: ${userState.streak || 0} days</p></div>
+        <p class="muted small">Mini projects: ${userState.solvedProjects.length}/18 • Polls voted: ${Object.keys(userState.pollsVoted).length}/90 • Streak: ${userState.streak || 0} days</p></div>
     </div>
     <h4 class="sub-head">Last 14 days activity — پچھلے 14 دن</h4>
     <div class="activity-chart" role="img" aria-label="Bar chart of learning activity for the last 14 days">${activityBars}</div>
@@ -1024,3 +1030,141 @@ function checkReminderTime() {
   const status = document.getElementById("reminderStatus");
   if (status) status.textContent = "⏰ " + reminderMessage();
 }
+
+// ===== Bridge previews + registration =====
+// Bridge: the end of Beginner previews Intermediate, and the end of
+// Intermediate previews Advanced, so the next level feels familiar.
+const BRIDGE_NOTES = {
+  26: "🌉 Bridge to Intermediate: dictionary methods today become API/JSON data handling later.",
+  27: "🌉 Bridge to Intermediate: comprehensions are the first step toward data processing.",
+  28: "🌉 Bridge to Intermediate: nested data is exactly how API responses look.",
+  29: "🌉 Bridge to Intermediate: cleaning data prepares you for CSV, JSON and databases.",
+  30: "🌉 Beginner complete after today. Next: Py-Aura for Intermediate — functions first, then files, OOP and projects. You have already previewed its data skills.",
+  56: "🌉 Bridge to Advanced: expense data becomes CSV/SQLite databases in Advanced.",
+  57: "🌉 Bridge to Advanced: file-based storage prepares you for JSON and databases.",
+  58: "🌉 Bridge to Advanced: API mini project previews HTTP/REST and security.",
+  59: "🌉 Bridge to Advanced: capstone structure previews decorators, dataclasses and testing.",
+  60: "🌉 Intermediate complete after today. Next: Py-Aura for Advanced — decorators, generators, SQLite, APIs, automation and AI-assisted apps. You have already previewed its project style.",
+  86: "🌉 Bridge to Portfolio: AI-assisted building becomes your public portfolio evidence.",
+  87: "🌉 Bridge to Portfolio: Git/GitHub is how employers will see this work.",
+  88: "🌉 Bridge to Portfolio: deployment turns learning into a live link you can share.",
+  89: "🌉 Bridge to Portfolio: polish today, present tomorrow.",
+  90: "🎓 Final day: after this capstone, share your live app and GitHub on LinkedIn."
+};
+const _renderLevelBannerBase = renderLevelBanner;
+renderLevelBanner = function(lesson) {
+  _renderLevelBannerBase(lesson);
+  const bridge = document.getElementById("bridgeBanner");
+  if (!bridge) return;
+  const note = BRIDGE_NOTES[lesson.day];
+  bridge.hidden = !note;
+  bridge.textContent = note || "";
+};
+
+// Registration counting: a static GitHub Pages site cannot count all users
+// by itself. Set REGISTRATION_ENDPOINT to a form/backend URL (Google Form,
+// Formspree, Supabase, etc.) and each registration is POSTed there as JSON,
+// where the teacher can count total learners.
+const REGISTRATION_ENDPOINT = "";
+function setupRegistration() {
+  const nameInput = document.getElementById("regName");
+  if (!nameInput || nameInput.dataset.ready) return;
+  nameInput.dataset.ready = "1";
+  const contactInput = document.getElementById("regContact");
+  const cityInput = document.getElementById("regCity");
+  const levelInput = document.getElementById("regLevel");
+  const status = document.getElementById("regStatus");
+  const profile = userState.profile || {};
+  nameInput.value = profile.name || "";
+  contactInput.value = profile.contact || "";
+  cityInput.value = profile.city || "";
+  if (profile.level) levelInput.value = profile.level;
+  const show = () => {
+    status.textContent = userState.profile && userState.profile.name
+      ? `Registered ✓ ${userState.profile.name} • ${userState.profile.level} • since ${userState.profile.registeredAt}. Your name will appear on your certificate.`
+      : "Not registered yet — registration is free and takes 20 seconds.";
+  };
+  show();
+  document.getElementById("registerBtn").onclick = async () => {
+    const name = nameInput.value.trim();
+    if (!name) { status.textContent = "Please write your full name first."; nameInput.focus(); return; }
+    userState.profile = {
+      name,
+      contact: contactInput.value.trim(),
+      city: cityInput.value.trim(),
+      level: levelInput.value,
+      registeredAt: (userState.profile && userState.profile.registeredAt) || todayKey(0)
+    };
+    if (!userState.studentName) userState.studentName = name;
+    saveState(); show();
+    if (REGISTRATION_ENDPOINT) {
+      try {
+        await fetch(REGISTRATION_ENDPOINT, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ app: "Py-Aura", ...userState.profile })
+        });
+        status.textContent += " Sent to teacher registration list ✓";
+      } catch (e) {
+        status.textContent += " Saved on this device; server send failed, will stay local.";
+      }
+    }
+    openDay(nextIncompleteDay());
+  };
+  document.getElementById("exportRegBtn").onclick = () => {
+    const p = userState.profile || {};
+    const csv = "name,contact,city,level,registeredAt,daysCompleted,problemsSolved\n" +
+      [p.name || "", p.contact || "", p.city || "", p.level || "", p.registeredAt || "",
+       userState.completedDays.length, userState.solvedExercises.length]
+        .map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
+    downloadText(csv, "pyaura-registration.csv", "text/csv");
+  };
+}
+const _renderDashboardBase = renderDashboard;
+renderDashboard = function() {
+  _renderDashboardBase();
+  setupRegistration();
+};
+
+// ===== Modern app pattern: PWA install, offline, share =====
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  const btn = document.getElementById("installAppBtn");
+  if (btn) btn.hidden = false;
+});
+function setupShare() {
+  const shareBtn = document.getElementById("shareAppBtn");
+  if (!shareBtn || shareBtn.dataset.ready) return;
+  shareBtn.dataset.ready = "1";
+  const url = "https://mwaseem121.github.io/py-aura-60-days/";
+  const text = "Py-Aura — free 90-day Python course (Beginners / Intermediate / Advanced, 30 days each) with Urdu videos, 1080 problems and mini projects.";
+  document.getElementById("installAppBtn").onclick = async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById("installAppBtn").hidden = true;
+  };
+  shareBtn.onclick = async () => {
+    if (navigator.share) { try { await navigator.share({ title: "Py-Aura", text, url }); } catch (e) {} }
+    else {
+      try { await navigator.clipboard.writeText(text + " " + url); shareBtn.textContent = "Link copied ✓"; }
+      catch (e) { window.open(url, "_blank", "noopener"); }
+    }
+  };
+  document.getElementById("shareWhatsAppBtn").onclick = () =>
+    window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
+  document.getElementById("shareLinkedInBtn").onclick = () =>
+    window.open("https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(url), "_blank", "noopener");
+}
+const _renderDashboardBase2 = renderDashboard;
+renderDashboard = function() {
+  _renderDashboardBase2();
+  setupShare();
+};
