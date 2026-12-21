@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyMaster — 60-Day Python Mastery Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="brand" onclick="switchView('view-dashboard')">
+      <div class="brand-logo">&gt;_</div>
+      <div class="brand-text">
+        <h1>PyMaster</h1>
+        <span>60-Day Python Mastery</span>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <button class="nav-btn active" data-view="view-dashboard" onclick="switchView('view-dashboard')">Dashboard</button>
+      <button class="nav-btn" data-view="view-roadmap" onclick="switchView('view-roadmap')">60-Day Roadmap</button>
+      <button class="nav-btn" data-view="view-lesson" onclick="switchView('view-lesson')">Daily Lesson</button>
+      <button class="nav-btn" data-view="view-playground" onclick="switchView('view-playground')">Python Playground</button>
+      <button class="nav-btn" data-view="view-analytics" onclick="switchView('view-analytics')">Progress & Badges</button>
+      <button class="nav-btn" data-view="view-certificate" onclick="switchView('view-certificate')">Certificate</button>
+    </nav>
+
+    <div class="nav-actions">
+      <span class="xp-pill" id="headerXp">0 XP</span>
+      <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()">Light Mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. HOME DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="hero">
+        <div>
+          <div class="badge-live">● INTERACTIVE BROWSER PYTHON IDE</div>
+          <h2>Think in Code. Build with Python.</h2>
+          <p>A structured 60-day hands-on mastery system. Learn daily concepts, inspect line-by-line code breakdowns, solve multi-level coding challenges, and build real Python projects.</p>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button class="btn-primary" id="heroContinueBtn">Continue Day 01 Lesson</button>
+            <button class="btn-secondary" onclick="switchView('view-roadmap')">Explore 60-Day Syllabus</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="statDaysCompleted">0 / 60</div>
+          <div class="stat-label">Days Completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statCourseProgress">0%</div>
+          <div class="stat-label">Overall Course Progress</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statExercisesPassed">0</div>
+          <div class="stat-label">Coding Exercises Passed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statTotalXp">0</div>
+          <div class="stat-label">Total XP Earned</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Curriculum Phase Milestones</h3>
+        <div id="dashboardMilestones"></div>
+      </div>
+    </section>
+
+    <!-- 2. 60-DAY LEARNING ROADMAP -->
+    <section id="view-roadmap" class="view-section">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.75rem;">60-Day Learning Roadmap</h2>
+        <p style="color:var(--text-secondary);">Select any day to launch its interactive lesson, coding challenges, and built-in Python IDE.</p>
+      </div>
+      <div id="roadmapContainer"></div>
+    </section>
+
+    <!-- 3. DAILY LESSON & PRACTICE ARENA -->
+    <section id="view-lesson" class="view-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+        <div>
+          <span class="day-num" id="lessonPhaseBadge">Phase 1</span>
+          <h2 id="lessonHeaderTitle" style="font-size:1.65rem; margin-top:0.35rem;">Day 01 — Introduction & First Program</h2>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-secondary" id="prevDayBtn">&larr; Prev Day</button>
+          <button class="btn-secondary" id="nextDayBtn">Next Day &rarr;</button>
+        </div>
+      </div>
+
+      <div class="lesson-layout">
+        <!-- Left Column: Lesson, Breakdown, Goals, Quiz -->
+        <div>
+          <div class="panel">
+            <h3>1. Today's Lesson</h3>
+            <p id="lessonSummary" style="color:var(--text-secondary);"></p>
+            <pre class="code-sample"><code id="lessonExampleCode"></code></pre>
+            <h4 style="margin-top:1rem; font-size:0.95rem;">2. Line-by-Line Code Breakdown</h4>
+            <ul class="line-breakdown" id="lessonBreakdown"></ul>
+          </div>
+
+          <div class="panel">
+            <h3>3. Daily Goals</h3>
+            <div id="lessonGoals"></div>
+            <div style="margin-top:1rem;">
+              <button class="btn-success" id="markDayCompleteBtn">Mark Day as Complete (+50 XP)</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>4. Knowledge Check Quiz</h3>
+            <p id="quizQuestion" style="font-weight:600; margin-bottom:0.85rem;"></p>
+            <div id="quizOptions"></div>
+            <p id="quizFeedback" style="font-size:0.88rem; font-weight:700; margin-top:0.6rem;"></p>
+          </div>
+        </div>
+
+        <!-- Right Column: Practice Exercises & Built-in Python IDE -->
+        <div>
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <h3 style="margin:0;">Practice Arena</h3>
+              <span class="diff-badge diff-Easy" id="exDifficulty">Easy</span>
+            </div>
+
+            <div class="exercise-tabs" id="exerciseTabs"></div>
+
+            <h4 id="exTitle" style="margin-bottom:0.35rem;"></h4>
+            <p id="exPrompt" style="color:var(--text-secondary); font-size:0.92rem; white-space:pre-line; margin-bottom:1rem;"></p>
+
+            <div class="ide-box">
+              <div class="ide-header">
+                <span class="ide-file">solution.py • Python 3</span>
+                <span class="py-status">Loading Python Runtime...</span>
+              </div>
+              <div class="editor-wrapper">
+                <div class="line-numbers" id="lessonLineNumbers">1</div>
+                <textarea id="lessonCodeInput" class="code-input" spellcheck="false"></textarea>
+              </div>
+              <div class="ide-toolbar">
+                <button class="btn-primary" id="runLessonCodeBtn">▶ Run & Validate</button>
+                <button class="btn-secondary" id="hintLessonBtn">Hint</button>
+                <button class="btn-secondary" id="solutionLessonBtn">Show Solution</button>
+                <button class="btn-secondary" id="resetLessonBtn">Reset</button>
+              </div>
+              <div class="console-box">
+                <div class="console-label">OUTPUT CONSOLE</div>
+                <div class="console-output" id="lessonConsoleOutput"></div>
+              </div>
+            </div>
+
+            <div class="validation-banner" id="validationBanner"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STANDALONE PYTHON PLAYGROUND -->
+    <section id="view-playground" class="view-section">
+      <div style="margin-bottom:1.25rem;">
+        <h2 style="font-size:1.75rem;">Interactive Python Playground</h2>
+        <p style="color:var(--text-secondary);">Experiment freely with Python 3 directly in your browser. No server required.</p>
+      </div>
+
+      <div class="ide-box">
+        <div class="ide-header">
+          <span class="ide-file">main.py • Python 3 Sandbox</span>
+          <span class="py-status">Loading Python Runtime...</span>
+        </div>
+        <div class="editor-wrapper">
+          <div class="line-numbers" id="playgroundLineNumbers">1</div>
+          <textarea id="playgroundCodeInput" class="code-input" style="min-height:300px;" spellcheck="false"># Welcome to PyMaster Sandbox!
+def greet(student):
+    return f"Keep coding, {student}! You are building real Python skills."
+
+for day in range(1, 4):
+    print(f"Day {day}:", greet("Developer"))
+</textarea>
+        </div>
+        <div class="ide-toolbar">
+          <button class="btn-primary" id="runPlaygroundBtn">▶ Run Python Code</button>
+          <button class="btn-secondary" id="clearPlaygroundBtn">Clear Editor</button>
+        </div>
+        <div class="console-box">
+          <div class="console-label">CONSOLE OUTPUT</div>
+          <div class="console-output" id="playgroundConsoleOutput">Click "Run Python Code" to execute.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MY PROGRESS & ANALYTICS -->
+    <section id="view-analytics" class="view-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+        <div>
+          <h2 style="font-size:1.75rem;">My Progress & Achievements</h2>
+          <p style="color:var(--text-secondary);">Your real-time learning analytics stored locally in your browser.</p>
+        </div>
+        <button class="btn-secondary" onclick="resetAllProgress()">Reset Progress</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="analyticsDays">0 / 60</div>
+          <div class="stat-label">Completed Lessons</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="analyticsExercises">0</div>
+          <div class="stat-label">Validated Exercises</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="analyticsQuizzes">0</div>
+          <div class="stat-label">Quizzes Passed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="analyticsXp">0</div>
+          <div class="stat-label">Total XP Score</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Achievement Badges</h3>
+        <div class="stats-grid" id="badgesGrid" style="margin-bottom:0;"></div>
+      </div>
+    </section>
+
+    <!-- 6. CERTIFICATE OF COMPLETION -->
+    <section id="view-certificate" class="view-section">
+      <div style="max-width:820px; margin:0 auto 1.25rem auto; display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+        <div>
+          <label style="font-size:0.85rem; font-weight:600; color:var(--text-secondary);">Learner Name on Certificate:</label><br/>
+          <input type="text" id="certNameInput" style="margin-top:0.3rem; padding:0.55rem 0.85rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-secondary); color:var(--text-primary); font-size:0.95rem;" />
+        </div>
+        <button class="btn-primary" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+
+      <div class="certificate-frame">
+        <div style="letter-spacing:0.18em; font-size:0.8rem; color:#94A3B8; font-weight:700;">PYMASTER LEARNING PLATFORM</div>
+        <h2>Certificate of Mastery</h2>
+        <p style="color:#CBD5E1; margin-top:0.5rem;">This certifies that</p>
+        <div class="cert-name" id="certDisplayName">Python Learner</div>
+        <p style="color:#CBD5E1; max-width:580px; margin:0.5rem auto;">
+          has actively participated in the <strong>60-Day Python Mastery Program</strong>, demonstrating practical proficiency in Python fundamentals, logic, data structures, OOP, and real-world software projects.
+        </p>
+        <p id="certStatsSummary" style="margin-top:1.25rem; font-size:0.85rem; color:var(--accent-cyan); font-weight:600;"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    PyMaster — 60-Day Python Mastery Platform • Learn. Code. Create.
+  </footer>
+
+  <script src="js/curriculum.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
