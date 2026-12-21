@@ -12,12 +12,12 @@ Py-Aura (formerly PyMaster) is a free, interactive 90-day Python learning app bu
 
 ## What is inside
 
-- **60 real lessons** in 6 phases: Foundations → Logic & Loops → Data Structures → Functions, Files & Errors → OOP, JSON & APIs → Projects & Capstone. Every day has its own written lesson — no placeholder content.
+- **90 real lessons** in 9 phases across three 30-day levels: Beginners (foundations, logic, data) → Intermediate (functions, files, OOP, JSON/APIs, projects) → Advanced (decorators, generators, SQLite, security, automation, AI-assisted apps, deployment). Bridge previews at the end of Beginner and Intermediate ease the move to the next level. Every day has its own written lesson — no placeholder content.
 - **Video every day:** the relevant segment of the CodePulse Urdu Python course, embedded from the official YouTube upload with credit, plus the freeCodeCamp.org English full course as an alternative. Videos load only when tapped, to save students' data.
 - **Urdu + English:** every lesson summary is available in both languages.
 - **1080 checked problems** — 12 every day in 3 parts (Easy ×4, Medium ×4, Hard ×4) with hints, solutions, and exact output checking. Revealing a solution halves that problem's XP.
 - **Lesson poll every day:** vote first, then see the best answer with an explanation.
-- **Mini project every 5 days:** 12 checked projects combining the previous lessons.
+- **Mini project every 5 days:** 18 checked projects combining the previous lessons.
 - **Sequential unlocking:** the next lesson stays locked until the current day is completed (at least 9/12 problems with at least 2 in each part, quiz, poll, and the mini project on project days).
 - **Performance graphs:** progress by level and phase, problems by part, and last-14-days activity.
 - **Modern app pattern:** installable PWA with offline app shell, student registration, bridge previews between levels, share buttons (WhatsApp/LinkedIn), performance graphs, badges, streaks and progress export/import.
