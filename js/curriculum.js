@@ -1,4 +1,4 @@
-// Py-Aura curriculum — 60 real lessons.
+// Py-Aura curriculum — 90 real lessons in 3 levels of 30 days.
 // Every day: Urdu + English summary, a video segment, an example,
 // key points, three checked problems (Easy / Medium / Hard) and a quiz.
 // Videos are embedded from their official YouTube uploads and credited in the UI.
@@ -1514,7 +1514,8 @@ function familyForDay(day) {
   if (day <= 40) return "intermediate";
   if (day <= 46) return "oop";
   if (day <= 50) return "jsonapi";
-  return "projects";
+  if (day <= 60) return "projects";
+  return "advanced";
 }
 function buildDayExercises(day, raw) {
   const c = practiceCtx(day);
@@ -1754,3 +1755,1004 @@ const MINI_PROJECTS = {
   55: { title: "Contact & Quiz Combo", urdu: "رابطے اور کوئز", brief: "Combine project skills: a contact lookup plus a one-question quiz score.", tasks: ["Contacts dict with .get lookup", "Quiz question checked from input", "Print contact and score"], starter: "contacts = {\"Ali\": \"0300-111\", \"Sara\": \"0300-222\"}\n# lookup + quiz\n", hint: ".get with default; compare lower-cased answer.", solution: "contacts = {\"Ali\": \"0300-111\", \"Sara\": \"0300-222\"}\nprint(\"Sara:\", contacts.get(\"Sara\", \"Not found\"))\nanswer = input(\"Capital of Pakistan? \")\nscore = 1 if answer.lower() == \"islamabad\" else 0\nprint(f\"Quiz score: {score}/1\")", expectedOutput: "Sara: 0300-222\nQuiz score: 1/1", inputValues: "Islamabad" },
   60: { title: "Final Capstone: Class Report App", urdu: "آخری بڑا پروجیکٹ", brief: "Everything together: functions, data, sorting, status and average in one complete report app.", tasks: ["report(students) function", "Sorted by marks, Pass/Fail status", "Class average and passed count"], starter: "# define report(students) and call it\n", hint: "Reuse your Day 59 report and add passed count.", solution: "def report(students):\n    for s in sorted(students, key=lambda s: s[\"marks\"], reverse=True):\n        status = \"Pass\" if s[\"marks\"] >= 50 else \"Fail\"\n        print(f\"{s['name']}: {s['marks']} ({status})\")\n    average = sum(s[\"marks\"] for s in students) / len(students)\n    passed = len([s for s in students if s[\"marks\"] >= 50])\n    print(f\"Average: {round(average, 1)}\")\n    print(f\"Passed: {passed}/{len(students)}\")\n\nreport([{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Bilal\", \"marks\": 40}, {\"name\": \"Sara\", \"marks\": 92}])", expectedOutput: "Sara: 92 (Pass)\nAli: 85 (Pass)\nBilal: 40 (Fail)\nAverage: 72.3\nPassed: 2/3", inputValues: "" }
 };
+
+// ===== Advanced level (Days 61–90): phases, titles, practice, poll, projects =====
+PHASES.push(
+  { id: 7, title: "Phase 7 — Advanced Python", urdu: "اعلیٰ Python", range: "Days 61–70", desc: "Decorators, generators, dataclasses, typing, regex and testing." },
+  { id: 8, title: "Phase 8 — Data, Web & APIs", urdu: "ڈیٹا اور ویب", range: "Days 71–80", desc: "CSV, SQLite, JSON validation, HTTP/REST, parsing, security and performance." },
+  { id: 9, title: "Phase 9 — Automation, AI & Portfolio", urdu: "خودکاری اور پورٹ فولیو", range: "Days 81–90", desc: "Automation, CLI tools, logging, AI-assisted apps, Git, deployment and capstone." }
+);
+SYLLABUS_TITLES[59] = "Intermediate Capstone & Assessment";
+SYLLABUS_TITLES.push(
+  "Decorators", "Generators & yield", "Iterators", "Context Managers", "Dataclasses",
+  "Type Hints", "Regular Expressions", "Advanced Collections & datetime", "Testing with unittest", "Advanced Python Assessment",
+  "CSV Files", "SQLite Databases", "JSON Advanced & Validation", "HTTP & REST Concepts", "Working with API Data",
+  "HTML & Text Parsing", "Web Scraping Ethics & Basics", "Authentication & Security Basics", "Caching & Performance", "Data & Web Assessment",
+  "File Automation", "Command-Line Tools", "Logging", "Configuration & Environment", "AI APIs & Prompt Engineering",
+  "Building an AI-Assisted App", "Git & GitHub Workflow", "Deployment & Sharing", "Portfolio Project Polish", "Final Advanced Capstone & Exam"
+);
+PRACTICE_BUILDERS.advanced = (d, c) => [
+  px("Easy", "Decorator basics", `Write a decorator announce that prints "Start" before calling greet(), which prints Hello, ${c.name}.`, "# decorator + greet\n", "Wrapper calls func().", `def announce(func):\n    def wrapper():\n        print("Start")\n        func()\n    return wrapper\n\n@announce\ndef greet():\n    print("Hello, ${c.name}")\n\ngreet()`, `Start\nHello, ${c.name}`),
+  px("Easy", "Generator squares", `Generator squares(n) yields squares 1..${c.b}. Print list(squares(${c.b})).`, "# generator with yield\n", "yield i*i in loop.", `def squares(n):\n    for i in range(1, n + 1):\n        yield i * i\n\nprint(list(squares(${c.b})))`, `[${Array.from({length: c.b}, (_, i) => (i + 1) * (i + 1)).join(", ")}]`),
+  px("Easy", "Regex digits", `Use re.findall to print all numbers in "Day ${d} has ${c.b} tasks" as a list.`, "import re\n", "re.findall(r\"\\d+\", text)", `import re\nprint(re.findall(r"\\d+", "Day ${d} has ${c.b} tasks"))`, `['${d}', '${c.b}']`),
+  px("Medium", "Dataclass student", `Dataclass Student(name, marks) with result() Pass/Fail. Print ${c.name} and result for ${c.marks} marks.`, "from dataclasses import dataclass\n", "@dataclass + method.", `from dataclasses import dataclass\n\n@dataclass\nclass Student:\n    name: str\n    marks: int\n    def result(self):\n        return "Pass" if self.marks >= 50 else "Fail"\n\ns = Student("${c.name}", ${c.marks})\nprint(s.name, s.result())`, `${c.name} ${c.marks >= 50 ? "Pass" : "Fail"}`),
+  px("Medium", "Typed average", `Define average(values: list[int]) -> float returning rounded average. Print average([${c.marks}, ${c.marks + 10}, ${c.marks + 20}]).`, "# typed function\n", "round(sum/len, 1)", `def average(values: list[int]) -> float:\n    return round(sum(values) / len(values), 1)\n\nprint(average([${c.marks}, ${c.marks + 10}, ${c.marks + 20}]))`, `${(c.marks + 10).toFixed(1)}`),
+  px("Medium", "Counter most common", `Counter("py-aura-${d}") — print most common character count only.`, "from collections import Counter\n", "Counter(text).most_common(1)[0][1]", `from collections import Counter\nprint(Counter("py-aura-${d}").most_common(1)[0][1])`, `${(() => { const t = "py-aura-" + d; const counts = {}; for (const ch of t) counts[ch] = (counts[ch]||0)+1; return Math.max(...Object.values(counts)); })()}`),
+  px("Hard", "SQLite top student", `In-memory SQLite: create students(name, marks), insert ${c.name} ${c.marks} and ${c.name2} ${c.marks + 12}, print top name via ORDER BY marks DESC LIMIT 1.`, "import sqlite3\n", "connect(':memory:'), execute, fetchone.", `import sqlite3\nconn = sqlite3.connect(":memory:")\nconn.execute("CREATE TABLE students (name TEXT, marks INTEGER)")\nconn.executemany("INSERT INTO students VALUES (?, ?)", [("${c.name}", ${c.marks}), ("${c.name2}", ${c.marks + 12})])\nrow = conn.execute("SELECT name FROM students ORDER BY marks DESC LIMIT 1").fetchone()\nprint(row[0])`, c.name2),
+  px("Hard", "Hash a password", `hashlib.sha256("pyaura${d}".encode()).hexdigest() — print first 12 characters.`, "import hashlib\n", "hexdigest()[:12]", `import hashlib\nprint(hashlib.sha256("pyaura${d}".encode()).hexdigest()[:12])`, `${({"61": "1b63cddeff56", "62": "171d4a6e56d9", "63": "89b8868f2322", "64": "ab03dc448ee3", "65": "2c00a38903ce", "66": "618b0d18ec4d", "67": "cf191871375e", "68": "99c07b2534dd", "69": "6689d1692192", "70": "d972f5ac790f", "71": "d79bbdf15e9d", "72": "d09473d3c6e7", "73": "4d2d3704fe57", "74": "a71d12151d89", "75": "12fbc9b3719f", "76": "c0019af090bd", "77": "c38ea3f9e1c0", "78": "8b358f0eacfc", "79": "949e97bacb9b", "80": "67a31583ac69", "81": "949850c35f30", "82": "1987065823d6", "83": "efc03baf2710", "84": "1f31cc982acd", "85": "e6904c03da14", "86": "da0146805cea", "87": "bb614bb3c77b", "88": "fa7dd051323f", "89": "a7c6f88a7503", "90": "8341036affe4"})[d]}`),
+  px("Hard", "Cached fibonacci", `functools.lru_cache fib(n). Print fib(${c.b + 8}).`, "from functools import lru_cache\n", "Recursive fib with cache.", `from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(${c.b + 8}))`, `${(() => { let a = 0, b = 1; for (let i = 0; i < c.b + 8; i++) { const t = a + b; a = b; b = t; } return a; })()}`)
+];
+LESSON_POLLS.advanced = { q: "Poll: What separates an advanced Python developer?", options: ["Memorising syntax", "Designing, testing and shipping complete, reliable programs", "Using the newest library", "Writing the longest functions"], best: 1, why: "Advanced work is design, testing, security and delivery — not syntax tricks." };
+Object.assign(MINI_PROJECTS, {
+  65: { title: "Smart Student Dataclass App", urdu: "ڈیٹا کلاس ایپ", brief: "Combine decorators, generators and dataclasses: model students, generate passed names, announce the report.", tasks: ["Dataclass Student with result()", "Generator yielding passed students", "Decorator printing a heading"], starter: "from dataclasses import dataclass\n# build the app\n", hint: "yield inside a loop over students.", solution: "from dataclasses import dataclass\n\n@dataclass\nclass Student:\n    name: str\n    marks: int\n    def result(self):\n        return \"Pass\" if self.marks >= 50 else \"Fail\"\n\ndef passed(students):\n    for s in students:\n        if s.result() == \"Pass\":\n            yield s.name\n\nstudents = [Student(\"Ali\", 85), Student(\"Bilal\", 40), Student(\"Sara\", 92)]\nprint(\"Passed students:\")\nfor name in passed(students):\n    print(name)", expectedOutput: "Passed students:\nAli\nSara", inputValues: "" },
+  70: { title: "Tested Marks Library", urdu: "ٹیسٹ شدہ لائبریری", brief: "Combine typing, regex and unittest thinking: validate marks text and compute a typed average.", tasks: ["Extract numbers with regex", "Typed average function", "Print count and average"], starter: "import re\ntext = \"Ali 85, Bilal 40, Sara 92\"\n# extract and average\n", hint: "map(int, re.findall(...))", solution: "import re\n\ndef average(values: list[int]) -> float:\n    return round(sum(values) / len(values), 1)\n\ntext = \"Ali 85, Bilal 40, Sara 92\"\nmarks = list(map(int, re.findall(r\"\\d+\", text)))\nprint(f\"Students: {len(marks)}\")\nprint(f\"Average: {average(marks)}\")", expectedOutput: "Students: 3\nAverage: 72.3", inputValues: "" },
+  75: { title: "API Data Report (Simulated)", urdu: "API رپورٹ", brief: "Combine JSON, REST concepts and API data handling with a simulated response — no network needed.", tasks: ["Simulated response dict with status/data", "Check status == 200", "Print top post by likes"], starter: "response = {\"status\": 200, \"data\": [{\"title\": \"SEO\", \"likes\": 80}, {\"title\": \"Python\", \"likes\": 140}]}\n# handle response\n", hint: "max(data, key=lambda p: p[\"likes\"])", solution: "response = {\"status\": 200, \"data\": [{\"title\": \"SEO\", \"likes\": 80}, {\"title\": \"Python\", \"likes\": 140}]}\nif response[\"status\"] == 200:\n    top = max(response[\"data\"], key=lambda p: p[\"likes\"])\n    print(f\"Top post: {top['title']} ({top['likes']} likes)\")\nelse:\n    print(\"Request failed\")", expectedOutput: "Top post: Python (140 likes)", inputValues: "" },
+  80: { title: "Secure Student Database", urdu: "محفوظ ڈیٹا بیس", brief: "Combine SQLite, hashing and validation: store a user with a hashed password and verify login.", tasks: ["SQLite in-memory users table", "Store sha256 hash, never plain text", "Verify correct password"], starter: "import sqlite3, hashlib\n# build secure store\n", hint: "Compare hashes, not passwords.", solution: "import sqlite3, hashlib\n\ndef hash_pw(pw):\n    return hashlib.sha256(pw.encode()).hexdigest()\n\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE users (name TEXT, pw_hash TEXT)\")\nconn.execute(\"INSERT INTO users VALUES (?, ?)\", (\"Ali\", hash_pw(\"secret123\")))\nrow = conn.execute(\"SELECT pw_hash FROM users WHERE name = ?\", (\"Ali\",)).fetchone()\nprint(\"Login OK\" if row[0] == hash_pw(\"secret123\") else \"Login failed\")", expectedOutput: "Login OK", inputValues: "" },
+  85: { title: "AI Study Assistant (Simulated)", urdu: "AI مطالعہ معاون", brief: "Combine config, logging-style messages and AI prompt design with a simulated AI response.", tasks: ["Build a clear prompt from topic/level", "Simulated response function", "Print prompt and answer"], starter: "# prompt builder + simulated AI\n", hint: "Good prompts state role, task, level and format.", solution: "def build_prompt(topic, level):\n    return f\"Explain {topic} for a {level} student in Urdu + English with one example.\"\n\ndef fake_ai(prompt):\n    return \"Loops repeat actions: for i in range(3): print(i)\"\n\nprompt = build_prompt(\"for loops\", \"beginner\")\nprint(\"Prompt:\", prompt)\nprint(\"AI:\", fake_ai(prompt))", expectedOutput: "Prompt: Explain for loops for a beginner student in Urdu + English with one example.\nAI: Loops repeat actions: for i in range(3): print(i)", inputValues: "" },
+  90: { title: "Final Capstone: Py-Aura Graduate App", urdu: "آخری کیپسٹون", brief: "Everything together: dataclass, JSON save/load, sorting, report and portfolio summary.", tasks: ["Dataclass students", "Save/load JSON", "Sorted report + average + passed count"], starter: "import json\nfrom dataclasses import dataclass\n# final capstone\n", hint: "Reuse your Day 60 report with dataclasses.", solution: "import json\nfrom dataclasses import dataclass, asdict\n\n@dataclass\nclass Student:\n    name: str\n    marks: int\n\nstudents = [Student(\"Ali\", 85), Student(\"Bilal\", 40), Student(\"Sara\", 92)]\nwith open(\"graduates.json\", \"w\") as f:\n    json.dump([asdict(s) for s in students], f)\n\nwith open(\"graduates.json\") as f:\n    data = json.load(f)\n\nfor s in sorted(data, key=lambda s: s[\"marks\"], reverse=True):\n    print(f\"{s['name']}: {s['marks']} ({'Pass' if s['marks'] >= 50 else 'Fail'})\")\nprint(f\"Average: {round(sum(s['marks'] for s in data) / len(data), 1)}\")\nprint(\"Py-Aura Graduate 🎓\")", expectedOutput: "Sara: 92 (Pass)\nAli: 85 (Pass)\nBilal: 40 (Fail)\nAverage: 72.3\nPy-Aura Graduate 🎓", inputValues: "" }
+});
+
+// Advanced lessons 61-90 (authored and solution-tested)
+Object.assign(LESSONS, {
+61:{s:"A decorator wraps a function to add behaviour before or after it runs, without changing the function's own code. Use functools.wraps so the wrapped function keeps its name.",u:"Decorator کسی function کے گرد اضافی عمل لپیٹ دیتا ہے، اصل code بدلے بغیر۔",v:0,
+ex:`from functools import wraps
+
+def log(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        print("Calling", func.__name__)
+        return func(*args, **kwargs)
+    return wrapper
+
+@log
+def greet(name):
+    return "Assalamu alaikum, " + name
+
+print(greet("Ali"))`,
+p:["A decorator takes a function and returns a new function","@decorator above def is shorthand for func = decorator(func)","Use *args, **kwargs so the wrapper fits any function"],
+e:[["Easy","Shout decorator","Define decorator shout that upper-cases the returned text. greet() returns \"hello\"; print greet() with @shout applied: HELLO","# define shout(func)\\n","wrapper returns func().upper().",`def shout(func):
+    def wrapper():
+        return func().upper()
+    return wrapper
+
+@shout
+def greet():
+    return "hello"
+
+print(greet())`,"HELLO"],
+["Medium","Repeat twice","Define decorator twice that prints the function's returned text two times. say() returns \"Python\"; call say() once with @twice.","# define twice(func)\\n","In wrapper, call func() and print the result twice.",`def twice(func):
+    def wrapper():
+        result = func()
+        print(result)
+        print(result)
+    return wrapper
+
+@twice
+def say():
+    return "Python"
+
+say()`,"Python\nPython"],
+["Hard","Count the calls","Define decorator counter that counts how many times the function is called in wrapper.count. Decorate add(a, b), call add(2, 3) and add(4, 5), then print add.count: 2","# define counter(func)\\n","Store count on the wrapper function itself.",`from functools import wraps
+
+def counter(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        wrapper.count += 1
+        return func(*args, **kwargs)
+    wrapper.count = 0
+    return wrapper
+
+@counter
+def add(a, b):
+    return a + b
+
+print(add(2, 3))
+print(add(4, 5))
+print(add.count)`,"5\n9\n2"]],
+q:["What does a decorator do?",["Deletes a function","Wraps a function to add behaviour","Renames a variable","Imports a module"],1]},
+62:{s:"A generator produces values one at a time with yield instead of building a whole list in memory. It pauses at each yield and resumes where it left off.",u:"Generator yield سے ایک ایک قدر دیتا ہے، پوری list یادداشت میں بنائے بغیر۔",v:0,
+ex:`def squares(n):
+    for i in range(1, n + 1):
+        yield i * i
+
+print(list(squares(4)))
+print(sum(squares(4)))`,
+p:["yield pauses the function and sends one value out","Generators are lazy: values are made only when asked","list(gen) collects all values; sum(gen) consumes them"],
+e:[["Easy","Countdown generator","Define countdown(n) yielding n down to 1. Print list(countdown(3)).","# define countdown(n)\\n","Loop from n down to 1, yield each.",`def countdown(n):
+    for i in range(n, 0, -1):
+        yield i
+
+print(list(countdown(3)))`,"[3, 2, 1]"],
+["Medium","Even numbers","Define evens(limit) yielding even numbers up to limit. Print list(evens(10)).","# define evens(limit)\\n","Yield i when i % 2 == 0.",`def evens(limit):
+    for i in range(1, limit + 1):
+        if i % 2 == 0:
+            yield i
+
+print(list(evens(10)))`,"[2, 4, 6, 8, 10]"],
+["Hard","Fibonacci generator","Define fibonacci(count) yielding the first count Fibonacci numbers starting 0, 1. Print list(fibonacci(7)).","# define fibonacci(count)\\n","Keep a, b and update a, b = b, a + b.",`def fibonacci(count):
+    a, b = 0, 1
+    for _ in range(count):
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci(7)))`,"[0, 1, 1, 2, 3, 5, 8]"]],
+q:["How is yield different from return?",["yield ends the function forever","yield pauses and can resume","yield only works in classes","There is no difference"],1]},
+63:{s:"An iterator is an object you can step through with next() until it raises StopIteration. iter() creates one from a list, and custom classes become iterable with __iter__ and __next__.",u:"Iterator کو next() سے ایک ایک قدم چلایا جاتا ہے یہاں تک کہ اقدار ختم ہو جائیں۔",v:0,
+ex:`names = ["Ali", "Sara", "Bilal"]
+it = iter(names)
+print(next(it))
+print(next(it))
+print(list(it))`,
+p:["iter(obj) creates an iterator","next(it) gives the next value or raises StopIteration","A for loop uses the iterator protocol behind the scenes"],
+e:[["Easy","Step with next","names = [\"Ali\", \"Sara\", \"Bilal\"]. Create an iterator and print the first two values with next(), each on its own line.","names = [\"Ali\", \"Sara\", \"Bilal\"]\\n# iterator here\\n","it = iter(names), then next(it).",`names = ["Ali", "Sara", "Bilal"]
+it = iter(names)
+print(next(it))
+print(next(it))`,"Ali\nSara"],
+["Medium","Countdown iterator class","Class Countdown(start) that is its own iterator: __iter__ returns self, __next__ counts down to 1 then raises StopIteration. Print list(Countdown(3)).","# class Countdown\\n","Track self.current; raise StopIteration at 0.",`class Countdown:
+    def __init__(self, start):
+        self.current = start
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.current <= 0:
+            raise StopIteration
+        value = self.current
+        self.current -= 1
+        return value
+
+print(list(Countdown(3)))`,"[3, 2, 1]"],
+["Hard","Sum of evens iterator","Class Evens(limit) iterating over even numbers up to limit. Print sum(Evens(10)): 30","# class Evens\\n","Start at 2, step by 2, stop after limit.",`class Evens:
+    def __init__(self, limit):
+        self.limit = limit
+        self.current = 2
+    def __iter__(self):
+        return self
+    def __next__(self):
+        if self.current > self.limit:
+            raise StopIteration
+        value = self.current
+        self.current += 2
+        return value
+
+print(sum(Evens(10)))`,"30"]],
+q:["What does next() raise when an iterator is finished?",["ValueError","StopIteration","IndexError","KeyError"],1]},
+64:{s:"A context manager sets something up and always cleans it up, even if an error occurs. The with statement uses __enter__ and __exit__, or @contextmanager with yield.",u:"Context manager کام شروع بھی کرتا ہے اور غلطی ہو تب بھی صفائی یقینی بناتا ہے۔",v:0,
+ex:`with open("note.txt", "w") as f:
+    f.write("Day 64 done")
+
+with open("note.txt") as f:
+    print(f.read())`,
+p:["with block runs __enter__ on entry and __exit__ on exit","Cleanup happens even when an exception is raised","@contextmanager turns a generator into a context manager"],
+e:[["Easy","Write and read safely","Use with to write \"Py-Aura\" to aura.txt, then with to read and print it.","# two with blocks\\n","open(..., \"w\") then open(...) for reading.",`with open("aura.txt", "w") as f:
+    f.write("Py-Aura")
+
+with open("aura.txt") as f:
+    print(f.read())`,"Py-Aura"],
+["Medium","Tag context manager","Use @contextmanager to make tag(name) printing <name> before the block and </name> after. Inside with tag(\"b\"): print Hello.","from contextlib import contextmanager\\n# define tag(name)\\n","Print opening, yield, print closing.",`from contextlib import contextmanager
+
+@contextmanager
+def tag(name):
+    print(f"<{name}>")
+    yield
+    print(f"</{name}>")
+
+with tag("b"):
+    print("Hello")`,"<b>\nHello\n</b>"],
+["Hard","Connection manager class","Class Connection with __enter__ printing Connected and returning self, __exit__ printing Closed. Inside with Connection(): print Working.","# class Connection\\n","__enter__ returns self; __exit__ always runs.",`class Connection:
+    def __enter__(self):
+        print("Connected")
+        return self
+    def __exit__(self, exc_type, exc, tb):
+        print("Closed")
+        return False
+
+with Connection():
+    print("Working")`,"Connected\nWorking\nClosed"]],
+q:["When is __exit__ called?",["Only when there is no error","Always, even after an exception","Before __enter__","Never automatically"],1]},
+65:{s:"A dataclass auto-writes __init__, __repr__ and __eq__ from typed fields, so data classes need almost no boilerplate. Use field(default_factory=...) for mutable defaults and frozen=True for read-only objects.",u:"Dataclass typed fields سے خود __init__ اور __repr__ بنا دیتا ہے، کم code میں صاف ڈیٹا۔",v:0,
+ex:`from dataclasses import dataclass
+
+@dataclass
+class Student:
+    name: str
+    marks: int
+
+s = Student("Sara", 92)
+print(s)
+print(s.marks)`,
+p:["@dataclass generates __init__, __repr__ and __eq__","Fields are declared with type hints","Mutable defaults need field(default_factory=list)"],
+e:[["Easy","Point dataclass","Dataclass Point with x: int and y: int. Create Point(2, 3) and print it: Point(x=2, y=3)","from dataclasses import dataclass\\n# class Point\\n","Just declare the two fields.",`from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+print(Point(2, 3))`,"Point(x=2, y=3)"],
+["Medium","Product with method","Dataclass Product(name: str, price: int, qty: int = 1) with total() returning price * qty. Print Product(\"Book\", 500, 3).total(): 1500","from dataclasses import dataclass\\n# class Product\\n","Default qty = 1; total multiplies.",`from dataclasses import dataclass
+
+@dataclass
+class Product:
+    name: str
+    price: int
+    qty: int = 1
+    def total(self):
+        return self.price * self.qty
+
+print(Product("Book", 500, 3).total())`,"1500"],
+["Hard","Course with student list","Dataclass Course(title: str, students: list = field(default_factory=list)) with enroll(name). Enroll Ali and Sara into Course(\"Python\"), print course.students.","from dataclasses import dataclass, field\\n# class Course\\n","default_factory=list gives each course its own list.",`from dataclasses import dataclass, field
+
+@dataclass
+class Course:
+    title: str
+    students: list = field(default_factory=list)
+    def enroll(self, name):
+        self.students.append(name)
+
+course = Course("Python")
+course.enroll("Ali")
+course.enroll("Sara")
+print(course.students)`,"['Ali', 'Sara']"]],
+q:["Why use field(default_factory=list) instead of students = []?",["It is shorter","Each object gets its own list, not a shared one","Lists cannot be fields otherwise","It sorts the list"],1]},
+66:{s:"Type hints document what types a function expects and returns, making code clearer and letting tools catch mistakes early. Python does not enforce them at runtime — they are guidance for humans and checkers.",u:"Type hints بتاتے ہیں کہ function کس قسم کی قدر لے گا اور دے گا، code واضح ہو جاتا ہے۔",v:0,
+ex:`def average(nums: list[float]) -> float:
+    return sum(nums) / len(nums)
+
+print(average([80.0, 90.0, 100.0]))`,
+p:["Annotate parameters: name: str, marks: int","Annotate the return: -> int","Hints are not enforced at runtime; tools like mypy check them"],
+e:[["Easy","Annotated add","Define add(a: int, b: int) -> int returning a + b. Print add(7, 8).","# define add with hints\\n","Hints after each parameter and before the colon.",`def add(a: int, b: int) -> int:
+    return a + b
+
+print(add(7, 8))`,"15"],
+["Medium","Greet with default","Define greet(name: str, times: int = 1) -> str returning \"Assalamu alaikum, {name}!\" repeated times, joined by a space. Print greet(\"Ali\", 2).","# define greet with hints\\n","Build one greeting, join a list of copies.",`def greet(name: str, times: int = 1) -> str:
+    message = f"Assalamu alaikum, {name}!"
+    return " ".join([message] * times)
+
+print(greet("Ali", 2))`,"Assalamu alaikum, Ali! Assalamu alaikum, Ali!"],
+["Hard","Optional lookup","from typing import Optional. Define find_marks(students: dict[str, int], name: str) -> Optional[int] returning students.get(name). Print find_marks({\"Ali\": 85}, \"Ali\") and find_marks({\"Ali\": 85}, \"Sara\") on separate lines.","from typing import Optional\\n# define find_marks\\n",".get returns None when the key is missing.",`from typing import Optional
+
+def find_marks(students: dict[str, int], name: str) -> Optional[int]:
+    return students.get(name)
+
+print(find_marks({"Ali": 85}, "Ali"))
+print(find_marks({"Ali": 85}, "Sara"))`,"85\nNone"]],
+q:["Does Python stop your program if a type hint is wrong at runtime?",["Yes, always","No, hints are not enforced at runtime","Only for int","Only in classes"],1]},
+67:{s:"Regular expressions describe text patterns: \\d is a digit, + means one or more, and groups in brackets capture parts. re.findall extracts all matches, re.match checks the start, re.sub replaces.",u:"Regex متن کے pattern تلاش کرتا ہے، جیسے تمام اعداد یا ای میل کی جانچ۔",v:0,
+ex:`import re
+
+text = "Day 61 of 90, lesson 7"
+print(re.findall(r"\\d+", text))
+print(re.sub(r"\\d+", "#", text))`,
+p:["Use raw strings r\"...\" for patterns","\\d digit, \\w word character, \\s whitespace","findall returns a list; groups capture with ( )"],
+e:[["Easy","Find the numbers","Use re.findall to print all numbers in \"Room 12, floor 3\": ['12', '3']","import re\\n# find numbers\\n","Pattern r\"\\d+\" matches digit groups.",`import re
+
+print(re.findall(r"\\d+", "Room 12, floor 3"))`,"['12', '3']"],
+["Medium","Validate an email","Check \"ali@example.com\" against pattern r\"^[\\w.]+@[\\w.]+\\.\\w+$\" and print True if it matches, else False.","import re\\n# validate email\\n","bool(re.match(pattern, email))",`import re
+
+email = "ali@example.com"
+print(bool(re.match(r"^[\\w.]+@[\\w.]+\\.\\w+$", email)))`,"True"],
+["Hard","Extract date parts","From \"21-12-2026\" capture day, month, year with groups and print them as a tuple: ('21', '12', '2026')","import re\\n# capture groups\\n","Pattern r\"(\\d+)-(\\d+)-(\\d+)\", then .groups().",`import re
+
+match = re.match(r"(\\d+)-(\\d+)-(\\d+)", "21-12-2026")
+print(match.groups())`,"('21', '12', '2026')"]],
+q:["What does \\d+ match?",["One letter","One or more digits","A space","End of text"],1]},
+68:{s:"collections adds power tools: Counter counts items, defaultdict creates missing values, deque adds/removes at both ends, namedtuple gives fields names. datetime handles dates and timedelta does date maths.",u:"collections کے اوزار گنتی، گروپنگ اور قطار آسان کرتے ہیں، datetime تاریخوں کا حساب کرتا ہے۔",v:0,
+ex:`from collections import Counter
+from datetime import date, timedelta
+
+words = ["py", "code", "py", "learn", "py"]
+print(Counter(words).most_common(1))
+print(date(2026, 12, 21) + timedelta(days=10))`,
+p:["Counter counts and ranks with most_common()","defaultdict(list) is perfect for grouping","timedelta(days=n) adds or subtracts days"],
+e:[["Easy","Count with Counter","Print Counter([\"a\", \"b\", \"a\", \"a\", \"b\"])[\"a\"]: 3","from collections import Counter\\n# count here\\n","Counter(list) then look up the key.",`from collections import Counter
+
+print(Counter(["a", "b", "a", "a", "b"])["a"])`,"3"],
+["Medium","Group with defaultdict","Group students by grade: pairs [(\"A\", \"Ali\"), (\"B\", \"Bilal\"), (\"A\", \"Sara\")] into defaultdict(list), print dict(groups).","from collections import defaultdict\\n# group here\\n","groups[grade].append(name) — no key check needed.",`from collections import defaultdict
+
+groups = defaultdict(list)
+for grade, name in [("A", "Ali"), ("B", "Bilal"), ("A", "Sara")]:
+    groups[grade].append(name)
+print(dict(groups))`,"{'A': ['Ali', 'Sara'], 'B': ['Bilal']}"],
+["Hard","Date maths","Start = date(2026, 12, 21). Print start + 30 days, then days between date(2027, 1, 20) and start, each on its own line.","from datetime import date, timedelta\\n# date maths\\n","timedelta(days=30); subtract dates for .days.",`from datetime import date, timedelta
+
+start = date(2026, 12, 21)
+print(start + timedelta(days=30))
+print((date(2027, 1, 20) - start).days)`,"2027-01-20\n30"]],
+q:["Which tool is best for counting how often each word appears?",["deque","Counter","namedtuple","timedelta"],1]},
+69:{s:"unittest checks your code automatically: write TestCase classes with assertEqual and assertRaises, then run them. A passing suite prints its result — here we run it quietly and print the outcome.",u:"unittest آپ کے code کو خودکار طور پر جانچتا ہے، تاکہ تبدیلی سے پرانا کام نہ ٹوٹے۔",v:0,
+ex:`import io
+import unittest
+
+def add(a, b):
+    return a + b
+
+class TestAdd(unittest.TestCase):
+    def test_add(self):
+        self.assertEqual(add(2, 3), 5)
+
+result = unittest.TextTestRunner(stream=io.StringIO()).run(
+    unittest.TestLoader().loadTestsFromTestCase(TestAdd))
+print("Passed:", result.wasSuccessful())`,
+p:["Test methods start with test_","assertEqual checks values; assertRaises checks errors","Run tests after every change to catch regressions"],
+e:[["Easy","First unit test","Define square(n). TestCase with one test asserting square(4) == 16. Run quietly with TextTestRunner(stream=io.StringIO()) and print result.wasSuccessful(): True","import io, unittest\\n# define square and test\\n","loadTestsFromTestCase, then run.",`import io
+import unittest
+
+def square(n):
+    return n * n
+
+class TestSquare(unittest.TestCase):
+    def test_square(self):
+        self.assertEqual(square(4), 16)
+
+result = unittest.TextTestRunner(stream=io.StringIO()).run(
+    unittest.TestLoader().loadTestsFromTestCase(TestSquare))
+print(result.wasSuccessful())`,"True"],
+["Medium","Test an error case","Define divide(a, b) raising ValueError if b == 0. Two tests: divide(10, 2) == 5.0 and assertRaises ValueError for divide(10, 0). Print result.testsRun and result.wasSuccessful() on separate lines.","import io, unittest\\n# define divide and tests\\n","with self.assertRaises(ValueError): divide(10, 0)",`import io
+import unittest
+
+def divide(a, b):
+    if b == 0:
+        raise ValueError("Cannot divide by zero")
+    return a / b
+
+class TestDivide(unittest.TestCase):
+    def test_divide(self):
+        self.assertEqual(divide(10, 2), 5.0)
+    def test_zero(self):
+        with self.assertRaises(ValueError):
+            divide(10, 0)
+
+result = unittest.TextTestRunner(stream=io.StringIO()).run(
+    unittest.TestLoader().loadTestsFromTestCase(TestDivide))
+print(result.testsRun)
+print(result.wasSuccessful())`,"2\nTrue"],
+["Hard","setUp with a list","TestCase with setUp creating self.items = [1, 2, 3]. Test append makes len 4; test remove(2) leaves [1, 3]. Print result.testsRun and result.wasSuccessful() on separate lines.","import io, unittest\\n# TestCase with setUp\\n","setUp runs before each test, fresh list each time.",`import io
+import unittest
+
+class TestList(unittest.TestCase):
+    def setUp(self):
+        self.items = [1, 2, 3]
+    def test_append(self):
+        self.items.append(4)
+        self.assertEqual(len(self.items), 4)
+    def test_remove(self):
+        self.items.remove(2)
+        self.assertEqual(self.items, [1, 3])
+
+result = unittest.TextTestRunner(stream=io.StringIO()).run(
+    unittest.TestLoader().loadTestsFromTestCase(TestList))
+print(result.testsRun)
+print(result.wasSuccessful())`,"2\nTrue"]],
+q:["What must a unittest test method name start with?",["check_","test_","run_","assert_"],1]},
+70:{s:"Advanced Python assessment: combine decorators, generators, dataclasses, regex, collections and testing in mixed problems. Solve all three to prove Phase 7 mastery.",u:"جانچ: decorator، generator، dataclass اور regex ملا کر مسائل حل کریں۔",v:0,
+ex:`from dataclasses import dataclass
+
+@dataclass
+class Student:
+    name: str
+    marks: int
+
+students = [Student("Ali", 85), Student("Bilal", 40), Student("Sara", 92)]
+passed = [s.name for s in students if s.marks >= 50]
+print(passed)`,
+p:["Combine tools: dataclass for data, generator for flow","Decorators add behaviour without touching core code","Test what you build"],
+e:[["Easy","Generator sum","Define squares(n) yielding squares 1..n. Print sum(squares(5)): 55","# define squares(n)\\n","yield i * i, then sum the generator.",`def squares(n):
+    for i in range(1, n + 1):
+        yield i * i
+
+print(sum(squares(5)))`,"55"],
+["Medium","Top word with regex + Counter","Text: \"python code python learn code python\". Use re.findall(r\"\\w+\", text) and Counter to print the most common word: python","import re\\nfrom collections import Counter\\n# count words\\n","most_common(1)[0][0] gives the top word.",`import re
+from collections import Counter
+
+text = "python code python learn code python"
+words = re.findall(r"\\w+", text)
+print(Counter(words).most_common(1)[0][0])`,"python"],
+["Hard","Dataclass + generator report","Dataclass Student(name: str, marks: int). Generator passed(students) yields names with marks >= 50. For Ali 85, Bilal 40, Sara 92 print list(passed(students)).","from dataclasses import dataclass\\n# Student + passed generator\\n","Yield s.name when s.marks >= 50.",`from dataclasses import dataclass
+
+@dataclass
+class Student:
+    name: str
+    marks: int
+
+def passed(students):
+    for s in students:
+        if s.marks >= 50:
+            yield s.name
+
+students = [Student("Ali", 85), Student("Bilal", 40), Student("Sara", 92)]
+print(list(passed(students)))`,"['Ali', 'Sara']"]],
+q:["Which combination is most Pythonic for filtering passed student names?",["Manual index loop with flags","Generator/comprehension over dataclass objects","Copy-paste print statements","Global variables"],1]},
+71:{s:"CSV files store table data as comma-separated text. Python's csv module reads rows as lists or dictionaries and writes them back safely, even when values contain commas.",u:"CSV فائل میں جدول کا ڈیٹا کاما سے الگ متن کی شکل میں ہوتا ہے، اور csv ماڈیول اسے محفوظ طریقے سے پڑھتا اور لکھتا ہے۔",v:0,
+ex:`import csv
+
+with open("students.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "marks"])
+    writer.writerow(["Ali", 85])
+    writer.writerow(["Sara", 92])
+
+with open("students.csv", newline="") as f:
+    for row in csv.DictReader(f):
+        print(row["name"], row["marks"])`,
+p:["csv.writer writes rows; csv.DictReader reads rows as dicts","Open CSV files with newline=\"\" to avoid blank lines","Values read from CSV are strings — convert numbers with int()"],
+e:[["Easy","Write and read names","Write students.csv with header name,marks and rows Ali,85 and Sara,92. Then read it with DictReader and print each name on its own line.","import csv\n# write, then read\n","writerow for header and rows; print row[\"name\"].",`import csv
+
+with open("students.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "marks"])
+    writer.writerow(["Ali", 85])
+    writer.writerow(["Sara", 92])
+
+with open("students.csv", newline="") as f:
+    for row in csv.DictReader(f):
+        print(row["name"])`,"Ali\nSara"],
+["Medium","Total marks from CSV","Create marks.csv with header name,marks and rows Ali,85 Sara,92 Bilal,67. Read it and print the total marks: 244","import csv\n# write rows, then sum int(row[\"marks\"])\n","Convert marks to int before adding.",`import csv
+
+with open("marks.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "marks"])
+    writer.writerows([["Ali", 85], ["Sara", 92], ["Bilal", 67]])
+
+total = 0
+with open("marks.csv", newline="") as f:
+    for row in csv.DictReader(f):
+        total += int(row["marks"])
+print(total)`,"244"],
+["Hard","Rank students from CSV","Create class.csv with header name,marks and rows Ali,85 Sara,92 Bilal,67 Maryam,92. Print names sorted by marks, highest first, one per line (keep Sara before Maryam).","import csv\n# read into a list, sort, print names\n","sorted(rows, key=lambda r: int(r[\"marks\"]), reverse=True)",`import csv
+
+with open("class.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "marks"])
+    writer.writerows([["Ali", 85], ["Sara", 92], ["Bilal", 67], ["Maryam", 92]])
+
+with open("class.csv", newline="") as f:
+    rows = list(csv.DictReader(f))
+
+for row in sorted(rows, key=lambda r: int(r["marks"]), reverse=True):
+    print(row["name"])`,"Sara\nMaryam\nAli\nBilal"]],
+q:["When reading a CSV with DictReader, row[\"marks\"] is which type?",["int","str","float","list"],1]},
+72:{s:"SQLite is a real database built into Python — no server needed. You create tables, insert rows with placeholders, and query with SELECT, WHERE and ORDER BY.",u:"SQLite Python کے اندر موجود اصل ڈیٹا بیس ہے؛ جدول بنا کر قطاریں ڈالیں اور SELECT سے سوال پوچھیں۔",v:0,
+ex:`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE students (name TEXT, marks INTEGER)")
+conn.executemany("INSERT INTO students VALUES (?, ?)",
+                 [("Ali", 85), ("Sara", 92)])
+for name, marks in conn.execute(
+        "SELECT name, marks FROM students ORDER BY marks DESC"):
+    print(name, marks)
+conn.close()`,
+p:["sqlite3.connect(\":memory:\") makes a temporary database","Always use ? placeholders — never build SQL with f-strings","commit() saves changes to a file database"],
+e:[["Easy","Insert and count","In an in-memory database, create table students (name TEXT, marks INTEGER), insert Ali 85 and Sara 92, then print the row count: 2","import sqlite3\nconn = sqlite3.connect(\":memory:\")\n# create, insert, count\n","SELECT COUNT(*) FROM students, then fetchone()[0].",`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE students (name TEXT, marks INTEGER)")
+conn.executemany("INSERT INTO students VALUES (?, ?)",
+                 [("Ali", 85), ("Sara", 92)])
+count = conn.execute("SELECT COUNT(*) FROM students").fetchone()[0]
+print(count)
+conn.close()`,"2"],
+["Medium","Filter with WHERE","Insert Ali 85, Sara 92, Bilal 67 into students. Print names with marks >= 80, highest first, one per line.","import sqlite3\nconn = sqlite3.connect(\":memory:\")\n# create, insert, query\n","WHERE marks >= ? ORDER BY marks DESC",`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE students (name TEXT, marks INTEGER)")
+conn.executemany("INSERT INTO students VALUES (?, ?)",
+                 [("Ali", 85), ("Sara", 92), ("Bilal", 67)])
+for (name,) in conn.execute(
+        "SELECT name FROM students WHERE marks >= ? ORDER BY marks DESC", (80,)):
+    print(name)
+conn.close()`,"Sara\nAli"],
+["Hard","Update and average","Insert Ali 85, Sara 92, Bilal 67. Update Bilal's marks to 77, then print the average marks rounded to 1 decimal: 84.7","import sqlite3\nconn = sqlite3.connect(\":memory:\")\n# create, insert, update, average\n","UPDATE students SET marks = ? WHERE name = ?; AVG(marks).",`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE students (name TEXT, marks INTEGER)")
+conn.executemany("INSERT INTO students VALUES (?, ?)",
+                 [("Ali", 85), ("Sara", 92), ("Bilal", 67)])
+conn.execute("UPDATE students SET marks = ? WHERE name = ?", (77, "Bilal"))
+average = conn.execute("SELECT AVG(marks) FROM students").fetchone()[0]
+print(round(average, 1))
+conn.close()`,"84.7"]],
+q:["Why use ? placeholders in SQL instead of f-strings?",["They are faster to type","They prevent SQL injection","They sort results","They create the table"],1]},
+73:{s:"Real JSON from users and APIs cannot be trusted blindly. Validation checks required keys, correct types and sensible ranges before your program uses the data.",u:"باہر سے آیا JSON ہمیشہ جانچیں: ضروری خانے، درست قسم اور مناسب حد یقینی بنائیں۔",v:0,
+ex:`import json
+
+data = json.loads('{"name": "Ali", "marks": 85}')
+required = ["name", "marks"]
+missing = [key for key in required if key not in data]
+print("Missing:", missing)
+print("Valid:", not missing and isinstance(data["marks"], int))`,
+p:["Check required keys before accessing them","isinstance() verifies types; bool is a subclass of int — check carefully","Collect all errors and report them together"],
+e:[["Easy","Missing keys","data = {\"name\": \"Ali\"}. Required keys are name and marks. Print the list of missing keys: ['marks']","data = {\"name\": \"Ali\"}\nrequired = [\"name\", \"marks\"]\n# find missing\n","[key for key in required if key not in data]",`data = {"name": "Ali"}
+required = ["name", "marks"]
+missing = [key for key in required if key not in data]
+print(missing)`,"['marks']"],
+["Medium","Validate a record","Define validate(student) returning a list of errors: \"name required\" if name is missing/empty, \"marks must be 0-100\" if marks is not an int in range. Print validate({\"name\": \"\", \"marks\": 120}) and validate({\"name\": \"Sara\", \"marks\": 92}).","# define validate(student)\n","Check name first, then marks type and range.",`def validate(student):
+    errors = []
+    if not student.get("name"):
+        errors.append("name required")
+    marks = student.get("marks")
+    if not isinstance(marks, int) or isinstance(marks, bool) or not 0 <= marks <= 100:
+        errors.append("marks must be 0-100")
+    return errors
+
+print(validate({"name": "", "marks": 120}))
+print(validate({"name": "Sara", "marks": 92}))`,"['name required', 'marks must be 0-100']\n[]"],
+["Hard","Clean valid records","records = Ali 85, Bilal \"eighty\", Sara 92, Maryam 150 (name/marks dicts). Keep only records whose marks is an int between 0 and 100, print their names joined by \", \": Ali, Sara","records = [{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Bilal\", \"marks\": \"eighty\"}, {\"name\": \"Sara\", \"marks\": 92}, {\"name\": \"Maryam\", \"marks\": 150}]\n# filter and join\n","isinstance check plus range check in a comprehension.",`records = [{"name": "Ali", "marks": 85}, {"name": "Bilal", "marks": "eighty"},
+           {"name": "Sara", "marks": 92}, {"name": "Maryam", "marks": 150}]
+valid = [r["name"] for r in records
+         if isinstance(r["marks"], int) and 0 <= r["marks"] <= 100]
+print(", ".join(valid))`,"Ali, Sara"]],
+q:["A JSON record has marks: \"85\" (text). Best first step?",["Use it in maths directly","Validate/convert it before use","Delete the record silently","Print it as a number"],1]},
+74:{s:"HTTP is how apps talk to servers: GET reads, POST creates, and status codes report the result — 200 OK, 201 Created, 400 Bad Request, 404 Not Found. Here we simulate responses with dictionaries, no network needed.",u:"HTTP میں GET پڑھتا ہے، POST بناتا ہے، اور status code نتیجہ بتاتا ہے؛ یہاں ہم جواب کی نقل dict سے کریں گے۔",v:0,
+ex:`students = {1: "Ali", 2: "Sara"}
+
+def get_student(student_id):
+    if student_id in students:
+        return 200, {"id": student_id, "name": students[student_id]}
+    return 404, {"error": "Student not found"}
+
+print(get_student(1))
+print(get_student(9))`,
+p:["GET reads data; POST creates new data","2xx = success, 4xx = client error, 5xx = server error","A REST response usually carries JSON data"],
+e:[["Easy","Status meanings","status = {200: \"OK\", 404: \"Not Found\"}. Print status[200] and status.get(500, \"Unknown\") on separate lines.","status = {200: \"OK\", 404: \"Not Found\"}\n# print both\n","Direct access, then .get with default.",`status = {200: "OK", 404: "Not Found"}
+print(status[200])
+print(status.get(500, "Unknown"))`,"OK\nUnknown"],
+["Medium","Simulate GET","students = {1: \"Ali\", 2: \"Sara\"}. Define get_student(id) returning (200, name) if found else (404, \"Not Found\"). Print get_student(2) and get_student(7).","students = {1: \"Ali\", 2: \"Sara\"}\n# define get_student\n","if student_id in students: return 200, ...",`students = {1: "Ali", 2: "Sara"}
+
+def get_student(student_id):
+    if student_id in students:
+        return 200, students[student_id]
+    return 404, "Not Found"
+
+print(get_student(2))
+print(get_student(7))`,"(200, 'Sara')\n(404, 'Not Found')"],
+["Hard","Simulate POST","Define create_student(data, existing) returning (400, \"Name required\") if data has no name, else add it with the next id and return (201, new_id). Start existing = {1: \"Ali\"}. Print create_student({\"name\": \"Sara\"}, existing), create_student({}, existing), then len(existing).","existing = {1: \"Ali\"}\n# define create_student(data, existing)\n","next id = max(existing) + 1; validate name first.",`def create_student(data, existing):
+    if not data.get("name"):
+        return 400, "Name required"
+    new_id = max(existing) + 1 if existing else 1
+    existing[new_id] = data["name"]
+    return 201, new_id
+
+existing = {1: "Ali"}
+print(create_student({"name": "Sara"}, existing))
+print(create_student({}, existing))
+print(len(existing))`,"(201, 2)\n(400, 'Name required')\n2"]],
+q:["Which status code means a resource was successfully created?",["200","201","404","500"],1]},
+75:{s:"API responses wrap useful records inside keys like \"results\", with pagination info beside them. Your job: extract, filter, sort and page the data your app actually needs.",u:"API جواب میں اصل ریکارڈ اکثر results کے اندر ہوتے ہیں؛ انہیں نکالنا، چھانٹنا اور صفحات میں بانٹنا سیکھیں۔",v:0,
+ex:`response = {
+    "count": 3,
+    "results": [
+        {"title": "Python Basics", "rating": 4.8},
+        {"title": "Web Design", "rating": 4.2},
+        {"title": "Data Skills", "rating": 4.9},
+    ],
+}
+for course in response["results"]:
+    print(course["title"], course["rating"])`,
+p:["Find where the records live before processing","Never assume every field exists — use .get()","Pagination: page size, total count and slicing"],
+e:[["Easy","Extract titles","response = {\"results\": [{\"title\": \"Python\"}, {\"title\": \"SEO\"}, {\"title\": \"Design\"}]}. Print each title on its own line.","response = {\"results\": [{\"title\": \"Python\"}, {\"title\": \"SEO\"}, {\"title\": \"Design\"}]}\n# loop results\n","for item in response[\"results\"]: print(item[\"title\"])",`response = {"results": [{"title": "Python"}, {"title": "SEO"}, {"title": "Design"}]}
+for item in response["results"]:
+    print(item["title"])`,"Python\nSEO\nDesign"],
+["Medium","Top rated courses","courses = Python Basics 4.8, Web Design 4.2, Data Skills 4.9, SEO Pro 4.5 (title/rating). Print titles with rating >= 4.5, highest first.","courses = [{\"title\": \"Python Basics\", \"rating\": 4.8}, {\"title\": \"Web Design\", \"rating\": 4.2}, {\"title\": \"Data Skills\", \"rating\": 4.9}, {\"title\": \"SEO Pro\", \"rating\": 4.5}]\n# filter, sort, print\n","Filter first, then sorted(..., key=rating, reverse=True).",`courses = [{"title": "Python Basics", "rating": 4.8},
+           {"title": "Web Design", "rating": 4.2},
+           {"title": "Data Skills", "rating": 4.9},
+           {"title": "SEO Pro", "rating": 4.5}]
+top = sorted([c for c in courses if c["rating"] >= 4.5],
+             key=lambda c: c["rating"], reverse=True)
+for course in top:
+    print(course["title"])`,"Data Skills\nPython Basics\nSEO Pro"],
+["Hard","Pagination","items = list(range(1, 26)) (25 items), page_size = 10. Print page 2 items as a list, then the total number of pages: 3","import math\nitems = list(range(1, 26))\npage_size = 10\n# slice page 2, compute pages\n","Page 2 slice is items[10:20]; pages = math.ceil(25/10).",`import math
+
+items = list(range(1, 26))
+page_size = 10
+page = 2
+start = (page - 1) * page_size
+print(items[start:start + page_size])
+print(math.ceil(len(items) / page_size))`,"[11, 12, 13, 14, 15, 16, 17, 18, 19, 20]\n3"]],
+q:["An API returns 95 items with page_size 10. How many pages?",["9","10","11","95"],1]},
+76:{s:"Text and HTML often hide the data you need inside tags and sentences. String methods handle simple cases; the re module finds patterns like numbers, emails and tag contents.",u:"متن اور HTML میں چھپا ڈیٹا string methods اور re کے pattern سے نکالا جاتا ہے۔",v:0,
+ex:`import re
+
+html = "<h1>Py-Aura Course</h1><p>Price: 1500 rupees</p>"
+title = re.search(r"<h1>(.*?)</h1>", html).group(1)
+numbers = re.findall(r"\\d+", html)
+print(title)
+print(numbers)`,
+p:["re.search finds the first match; re.findall finds all","(.*?) captures text between tags, non-greedy","\\d means digit; use raw strings r\"...\" for patterns"],
+e:[["Easy","Find numbers","import re. Print re.findall(r\"\\d+\", \"Day 71 of 90, batch 3\").","import re\n# find all numbers\n","Pattern r\"\\d+\" matches digit groups.",`import re
+
+print(re.findall(r"\\d+", "Day 71 of 90, batch 3"))`,"['71', '90', '3']"],
+["Medium","Extract heading","html = \"<h1>Learn Python</h1><p>Welcome</p>\". Use re.search to print the h1 text: Learn Python","import re\nhtml = \"<h1>Learn Python</h1><p>Welcome</p>\"\n# extract h1\n","r\"<h1>(.*?)</h1>\" then .group(1).",`import re
+
+html = "<h1>Learn Python</h1><p>Welcome</p>"
+print(re.search(r"<h1>(.*?)</h1>", html).group(1))`,"Learn Python"],
+["Hard","Extract links","html contains links: <a href=\"/python\">Python</a> <a href=\"/seo\">SEO</a> <a href=\"https://example.com\">Site</a>. Print all href values as a list.","import re\nhtml = '<a href=\"/python\">Python</a> <a href=\"/seo\">SEO</a> <a href=\"https://example.com\">Site</a>'\n# find hrefs\n","Pattern r'href=\"(.*?)\"' with findall.",`import re
+
+html = '<a href="/python">Python</a> <a href="/seo">SEO</a> <a href="https://example.com">Site</a>'
+print(re.findall(r'href="(.*?)"', html))`,"['/python', '/seo', 'https://example.com']"]],
+q:["Which re function returns ALL matches as a list?",["re.search","re.findall","re.match","re.group"],1]},
+77:{s:"Web scraping means reading public web pages with code. Do it ethically: respect robots.txt and site terms, identify yourself, slow down, and prefer an official API when one exists. Here we parse a sample HTML string only.",u:"Scraping میں اخلاقیات ضروری ہیں: robots.txt اور شرائط کا احترام کریں، رفتار کم رکھیں، اور API ہو تو وہی استعمال کریں۔",v:0,
+ex:`import re
+
+html = """
+<div class="product"><span class="name">Notebook</span>
+<span class="price">250</span></div>
+<div class="product"><span class="name">Pen</span>
+<span class="price">50</span></div>
+"""
+names = re.findall(r'class="name">(.*?)</span>', html)
+prices = re.findall(r'class="price">(.*?)</span>', html)
+for name, price in zip(names, prices):
+    print(name, price)`,
+p:["Check robots.txt and terms before scraping any site","Add delays and cache pages — never hammer a server","Prefer official APIs; scrape only public data you may use"],
+e:[["Easy","Count paragraphs","html = \"<p>One</p><p>Two</p><p>Three</p>\". Print how many <p> tags it contains: 3","html = \"<p>One</p><p>Two</p><p>Three</p>\"\n# count tags\n","html.count(\"<p>\")",`html = "<p>One</p><p>Two</p><p>Three</p>"
+print(html.count("<p>"))`,"3"],
+["Medium","Product list","Parse the sample HTML in the starter: print each product as Name: price, one per line.","import re\nhtml = '<span class=\"name\">Notebook</span><span class=\"price\">250</span><span class=\"name\">Pen</span><span class=\"price\">50</span>'\n# extract and pair\n","findall names and prices, then zip.",`import re
+
+html = ('<span class="name">Notebook</span><span class="price">250</span>'
+        '<span class="name">Pen</span><span class="price">50</span>')
+names = re.findall(r'class="name">(.*?)</span>', html)
+prices = re.findall(r'class="price">(.*?)</span>', html)
+for name, price in zip(names, prices):
+    print(f"{name}: {price}")`,"Notebook: 250\nPen: 50"],
+["Hard","Ethical check + titles","robots = {\"/public\": True, \"/private\": False}. Define allowed(path) returning robots.get(path, False). Print allowed(\"/public\"), allowed(\"/private\"), allowed(\"/unknown\") on separate lines.","robots = {\"/public\": True, \"/private\": False}\n# define allowed(path)\n","Default to False when a path is not listed.",`robots = {"/public": True, "/private": False}
+
+def allowed(path):
+    return robots.get(path, False)
+
+print(allowed("/public"))
+print(allowed("/private"))
+print(allowed("/unknown"))`,"True\nFalse\nFalse"]],
+q:["Before scraping a website, what should you check first?",["Its colour scheme","robots.txt and the site's terms","How fast you can request","Other scrapers"],1]},
+78:{s:"Never store plain passwords. Hash them with hashlib (in real apps use a slow, salted password hash like bcrypt or hashlib.pbkdf2_hmac), and verify by comparing hashes — the original password is never recovered.",u:"Password کبھی سادہ متن میں نہ رکھیں؛ hash محفوظ کریں اور تصدیق hash ملا کر کریں۔",v:0,
+ex:`import hashlib
+
+password = "python123"
+digest = hashlib.sha256(password.encode()).hexdigest()
+print(len(digest))
+print(digest[:16])
+# Verify a login attempt by hashing it the same way
+attempt = hashlib.sha256("python123".encode()).hexdigest()
+print(attempt == digest)`,
+p:["Hashing is one-way; encryption is reversible — passwords need hashing","encode() turns text into bytes before hashing","Real apps: unique salt + slow hash (pbkdf2_hmac / bcrypt)"],
+e:[["Easy","Hash length","import hashlib. Print the length of the sha256 hexdigest of \"py-aura\": 64","import hashlib\n# hash and print length\n","hashlib.sha256(text.encode()).hexdigest()",`import hashlib
+
+digest = hashlib.sha256("py-aura".encode()).hexdigest()
+print(len(digest))`,"64"],
+["Medium","Verify password","stored = sha256 hexdigest of \"python123\". Define check(attempt) returning True only if its hash equals stored. Print check(\"python123\") and check(\"wrong\").","import hashlib\nstored = hashlib.sha256(\"python123\".encode()).hexdigest()\n# define check(attempt)\n","Hash the attempt and compare with stored.",`import hashlib
+
+stored = hashlib.sha256("python123".encode()).hexdigest()
+
+def check(attempt):
+    return hashlib.sha256(attempt.encode()).hexdigest() == stored
+
+print(check("python123"))
+print(check("wrong"))`,"True\nFalse"],
+["Hard","Salted hash","Use hashlib.pbkdf2_hmac(\"sha256\", password, salt, 1000) with password b\"python123\" and salt b\"pyaura-salt\". Print the hex length, then print True if recomputing with the same salt matches.","import hashlib\n# pbkdf2_hmac with fixed salt for this exercise\n","dk = hashlib.pbkdf2_hmac(\"sha256\", b\"python123\", b\"pyaura-salt\", 1000)",`import hashlib
+
+def hash_password(password, salt):
+    return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 1000)
+
+stored = hash_password("python123", b"pyaura-salt")
+print(len(stored.hex()))
+print(hash_password("python123", b"pyaura-salt") == stored)`,"64\nTrue"]],
+q:["How should an app store user passwords?",["Plain text","Reversed text","Salted slow hash","Base64 encoding"],2]},
+79:{s:"Caching remembers results so repeated work is instant. functools.lru_cache does this for functions, and measuring with timeit or call counters shows whether an optimisation actually helped.",u:"Caching پچھلا نتیجہ یاد رکھتا ہے تاکہ دہرایا کام فوراً ہو؛ lru_cache یہ خودکار کرتا ہے۔",v:0,
+ex:`from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(20))
+print(fib.cache_info().hits > 0)`,
+p:["@lru_cache stores results by argument values","cache_info() shows hits and misses","Cache only pure functions — same input, same output"],
+e:[["Easy","Cached square","Use @lru_cache on square(n) returning n*n. Print square(9), square(9) again, then cache hits: 81, 81, 1 on separate lines.","from functools import lru_cache\n# define cached square\n","Second call is a cache hit.",`from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def square(n):
+    return n * n
+
+print(square(9))
+print(square(9))
+print(square.cache_info().hits)`,"81\n81\n1"],
+["Medium","Count real calls","calls = 0. Define cached double(n) that increments calls each time it really runs. Call double(5) three times and double(6) once. Print results list [10, 10, 10, 12] then calls: 2","from functools import lru_cache\ncalls = 0\n# define cached double with global calls\n","Only first call per argument runs the body.",`from functools import lru_cache
+
+calls = 0
+
+@lru_cache(maxsize=None)
+def double(n):
+    global calls
+    calls += 1
+    return n * 2
+
+print([double(5), double(5), double(5), double(6)])
+print(calls)`,"[10, 10, 10, 12]\n2"],
+["Hard","Fast Fibonacci","Use @lru_cache on fib(n). Print fib(30), then print True if cache hits are greater than 0.","from functools import lru_cache\n# define cached fib\n","fib(30) is 832040 with caching.",`from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(30))
+print(fib.cache_info().hits > 0)`,"832040\nTrue"]],
+q:["When is caching a function a bad idea?",["It is pure and repeated","Its result changes with time or outside state","It is slow","Arguments repeat"],1]},
+80:{s:"Assessment day for Data, Web & APIs: combine CSV, JSON validation, simulated API data and SQLite into one small, correct data pipeline.",u:"آج CSV، JSON جانچ، API ڈیٹا اور SQLite کو ملا کر ایک مکمل ڈیٹا نظام بنائیں۔",v:0,
+ex:`import csv, io, json
+
+text = "name,marks\\nAli,85\\nSara,92\\n"
+rows = list(csv.DictReader(io.StringIO(text)))
+report = {"students": len(rows),
+          "top": max(rows, key=lambda r: int(r["marks"]))["name"]}
+print(json.dumps(report))`,
+p:["Validate data before storing or reporting it","Placeholders in SQL, DictReader for CSV, .get() for JSON","Small correct steps beat one giant script"],
+e:[["Easy","CSV from text","Use io.StringIO with text \"name,marks\\nAli,85\\nSara,92\\n\". Read with DictReader and print total marks: 177","import csv, io\ntext = \"name,marks\\nAli,85\\nSara,92\\n\"\n# read and sum\n","csv.DictReader(io.StringIO(text))",`import csv, io
+
+text = "name,marks\\nAli,85\\nSara,92\\n"
+rows = list(csv.DictReader(io.StringIO(text)))
+print(sum(int(row["marks"]) for row in rows))`,"177"],
+["Medium","Valid API records","records = Ali 85, Bilal \"eighty\", Sara 92, Maryam 150 (name/marks). Print count of valid records (int marks 0-100), then valid names joined by \", \".","records = [{\"name\": \"Ali\", \"marks\": 85}, {\"name\": \"Bilal\", \"marks\": \"eighty\"}, {\"name\": \"Sara\", \"marks\": 92}, {\"name\": \"Maryam\", \"marks\": 150}]\n# validate and report\n","Filter first, then count and join names.",`records = [{"name": "Ali", "marks": 85}, {"name": "Bilal", "marks": "eighty"},
+           {"name": "Sara", "marks": 92}, {"name": "Maryam", "marks": 150}]
+valid = [r for r in records
+         if isinstance(r["marks"], int) and 0 <= r["marks"] <= 100]
+print(len(valid))
+print(", ".join(r["name"] for r in valid))`,"2\nAli, Sara"],
+["Hard","Database report as JSON","Insert Ali 85, Sara 92, Bilal 67 into an in-memory students table. Query the top student and count, then print json.dumps({\"top\": name, \"students\": count}) with keys in that order.","import sqlite3, json\nconn = sqlite3.connect(\":memory:\")\n# create, insert, query, dump json\n","ORDER BY marks DESC LIMIT 1 for top; COUNT(*) for total.",`import sqlite3, json
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE students (name TEXT, marks INTEGER)")
+conn.executemany("INSERT INTO students VALUES (?, ?)",
+                 [("Ali", 85), ("Sara", 92), ("Bilal", 67)])
+top = conn.execute(
+    "SELECT name FROM students ORDER BY marks DESC LIMIT 1").fetchone()[0]
+count = conn.execute("SELECT COUNT(*) FROM students").fetchone()[0]
+print(json.dumps({"top": top, "students": count}))
+conn.close()`,"{\"top\": \"Sara\", \"students\": 3}"]],
+q:["Which combination is safest for a data pipeline?",["Trust input, f-string SQL","Validate input, placeholder SQL, check status codes","Skip errors silently","Store passwords in CSV"],1]},
+81:{s:"File automation uses pathlib, os and shutil to rename, sort, copy and report on many files at once, turning repetitive office work into one reliable script.",u:"فائل آٹومیشن میں pathlib اور shutil سے بہت سی فائلوں کو ایک ساتھ ترتیب، نام تبدیل اور رپورٹ کیا جاتا ہے، تاکہ دہرایا جانے والا کام ایک اسکرپٹ سے ہو جائے۔",v:0,
+ex:`from pathlib import Path
+
+files = ["notes.txt", "photo.png", "report.pdf", "todo.txt"]
+for name in files:
+    print(name, Path(name).suffix)`,
+p:["Path(name).suffix gives the extension such as .txt","Always preview a rename plan before changing real files","Sort names so reports are predictable"],
+e:[["Easy","Count text files","files = [\"a.txt\", \"b.png\", \"c.txt\", \"d.pdf\"]. Print how many end with .txt: 2","files = [\"a.txt\", \"b.png\", \"c.txt\", \"d.pdf\"]\n# count here\n","Use a comprehension with endswith(\".txt\").",`files = ["a.txt", "b.png", "c.txt", "d.pdf"]
+print(len([f for f in files if f.endswith(".txt")]))`,"2"],
+["Medium","Rename plan","files = [\"IMG_1.png\", \"IMG_2.png\"]. Print a rename plan replacing IMG_ with lesson_: lesson_1.png and lesson_2.png, each on its own line.","files = [\"IMG_1.png\", \"IMG_2.png\"]\n# print plan\n","Loop and use .replace(\"IMG_\", \"lesson_\").",`files = ["IMG_1.png", "IMG_2.png"]
+for name in files:
+    print(name.replace("IMG_", "lesson_"))`,"lesson_1.png\nlesson_2.png"],
+["Hard","Folder report","Create folder py_aura_notes, write b.txt and a.txt inside it, then print the sorted file names joined by ', ': a.txt, b.txt","from pathlib import Path\n# create, write, list\n","mkdir(exist_ok=True), write_text(), glob(\"*.txt\"), sorted().",`from pathlib import Path
+
+folder = Path("py_aura_notes")
+folder.mkdir(exist_ok=True)
+(folder / "b.txt").write_text("B")
+(folder / "a.txt").write_text("A")
+names = sorted(p.name for p in folder.glob("*.txt"))
+print(", ".join(names))`,"a.txt, b.txt"]],
+q:["Which Path attribute gives a file extension like .txt?",[".name",".suffix",".stem",".parent"],1]},
+82:{s:"Command-line tools accept arguments such as --name Ali. argparse reads and validates them; here we simulate the argument list so the lesson runs in the browser.",u:"کمانڈ لائن ٹولز --name جیسی ہدایات لیتے ہیں۔ argparse انہیں پڑھتا اور جانچتا ہے؛ یہاں براؤزر کے لیے آرگیومنٹس کی فہرست فرض کی گئی ہے۔",v:0,
+ex:`import argparse
+
+parser = argparse.ArgumentParser(description="Greet a student")
+parser.add_argument("--name", default="Student")
+parser.add_argument("--days", type=int, default=30)
+args = parser.parse_args(["--name", "Ali", "--days", "90"])
+print(f"{args.name}: {args.days} days")`,
+p:["add_argument defines each option","type=int converts text to a number automatically","default= is used when the user omits an option"],
+e:[["Easy","Read one option","Use argparse with --course default \"Python\". Parse [\"--course\", \"SEO\"] and print: Course: SEO","import argparse\n# build parser\n","add_argument(\"--course\", default=\"Python\") then parse_args([...]).",`import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--course", default="Python")
+args = parser.parse_args(["--course", "SEO"])
+print(f"Course: {args.course}")`,"Course: SEO"],
+["Medium","Typed option","Use argparse with --marks type=int default 0. Parse [\"--marks\", \"85\"] and print marks + 5: 90","import argparse\n# build parser\n","type=int makes addition possible.",`import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--marks", type=int, default=0)
+args = parser.parse_args(["--marks", "85"])
+print(args.marks + 5)`,"90"],
+["Hard","Simulated command","args = [\"add\", \"Ali\", \"85\"]. If args[0] is \"add\", print: Added Ali with 85 marks. Otherwise print Unknown command.","args = [\"add\", \"Ali\", \"85\"]\n# check command\n","Compare args[0], then use args[1] and args[2].",`args = ["add", "Ali", "85"]
+if args[0] == "add":
+    print(f"Added {args[1]} with {args[2]} marks")
+else:
+    print("Unknown command")`,"Added Ali with 85 marks"]],
+q:["In argparse, what does type=int do?",["Deletes the option","Converts the typed text to an integer","Makes it required","Prints help"],1]},
+83:{s:"Logging records what a program did, with levels such as INFO, WARNING and ERROR. It is better than scattered print() calls because levels can be filtered.",u:"لاگنگ پروگرام کے کام کا ریکارڈ رکھتی ہے اور INFO، WARNING، ERROR جیسے درجے بتاتی ہے۔ یہ بکھرے ہوئے print() سے بہتر ہے۔",v:0,
+ex:`import logging, sys
+
+logger = logging.getLogger("pyaura")
+logger.handlers.clear()
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+logger.propagate = False
+logger.info("Course started")
+logger.warning("Lesson not finished")`,
+p:["Use INFO for normal progress and ERROR for failures","A fixed formatter keeps logs readable","Never log passwords or API keys"],
+e:[["Easy","First log","Create a logger named app with format \"%(levelname)s: %(message)s\" to stdout and log INFO: Started","import logging, sys\n# set up logger\n","Copy the example setup, then logger.info(\"Started\").",`import logging, sys
+
+logger = logging.getLogger("app")
+logger.handlers.clear()
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+logger.propagate = False
+logger.info("Started")`,"INFO: Started"],
+["Medium","Warning log","Set up the same logger and log a WARNING: Low storage. Expected: WARNING: Low storage","import logging, sys\n# set up logger\n","logger.warning(...) prints the WARNING level.",`import logging, sys
+
+logger = logging.getLogger("app")
+logger.handlers.clear()
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+logger.propagate = False
+logger.warning("Low storage")`,"WARNING: Low storage"],
+["Hard","Log a result","marks = 85. Set up the logger, then if marks >= 50 log INFO: Result saved, else log ERROR: Result failed.","import logging, sys\nmarks = 85\n# set up logger and decide\n","Use if/else with logger.info and logger.error.",`import logging, sys
+
+marks = 85
+logger = logging.getLogger("app")
+logger.handlers.clear()
+handler = logging.StreamHandler(sys.stdout)
+handler.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
+logger.propagate = False
+if marks >= 50:
+    logger.info("Result saved")
+else:
+    logger.error("Result failed")`,"INFO: Result saved"]],
+q:["Which log level fits a serious failure?",["INFO","DEBUG","ERROR","PRINT"],2]},
+84:{s:"Configuration and environment variables keep settings and secrets outside code. os.environ.get() reads a value with a safe default; real keys must never be written in code.",u:"ترتیبات اور خفیہ معلومات کوڈ سے باہر رکھنی چاہئیں۔ os.environ.get() محفوظ متبادل قدر کے ساتھ ترتیب پڑھتا ہے؛ اصل چابی کبھی کوڈ میں نہ لکھیں۔",v:0,
+ex:`import os
+
+app_name = os.environ.get("APP_NAME", "Py-Aura")
+debug = os.environ.get("DEBUG", "false").lower() == "true"
+print(app_name)
+print("Debug:", debug)`,
+p:["os.environ.get(\"KEY\", default) avoids crashes","Convert text settings: int(...) for numbers, == \"true\" for booleans","Secrets belong in environment variables, never in GitHub code"],
+e:[["Easy","Default setting","Print os.environ.get(\"COURSE\", \"Python\") without setting it first: Python","import os\n# print setting\n","The second argument is the default.",`import os
+
+print(os.environ.get("COURSE", "Python"))`,"Python"],
+["Medium","Number setting","Set os.environ[\"MAX_DAYS\"] = \"90\", read it with a default of \"30\", convert to int, print it + 10: 100","import os\n# set, read, convert\n","int(os.environ.get(\"MAX_DAYS\", \"30\"))",`import os
+
+os.environ["MAX_DAYS"] = "90"
+max_days = int(os.environ.get("MAX_DAYS", "30"))
+print(max_days + 10)`,"100"],
+["Hard","Safe config report","Set APP_ENV to production. Read APP_ENV (default development) and API_KEY (default empty). Print two lines: Environment: production / API key set: False. Never print the key itself.","import os\n# set and report safely\n","Report only whether a key exists: bool(api_key).",`import os
+
+os.environ["APP_ENV"] = "production"
+env = os.environ.get("APP_ENV", "development")
+api_key = os.environ.get("API_KEY", "")
+print(f"Environment: {env}")
+print(f"API key set: {bool(api_key)}")`,"Environment: production\nAPI key set: False"]],
+q:["Where should a real API key be stored?",["In the Python file","In a public GitHub README","In an environment variable","In a print() statement"],2]},
+85:{s:"AI APIs receive a prompt and return a structured response. Good prompt engineering is clear about role, task and output format. Here the response is simulated — no network and no real key.",u:"AI API کو واضح ہدایت یعنی prompt بھیجا جاتا ہے اور منظم جواب ملتا ہے۔ یہاں جواب فرضی ہے، کوئی نیٹ ورک یا اصل چابی استعمال نہیں ہوتی۔",v:0,
+ex:`def build_prompt(topic, level):
+    return f"Explain {topic} for a {level} student in 3 lines."
+
+response = {"choices": [{"message": {"content": "Loops repeat actions."}}]}
+print(build_prompt("loops", "beginner"))
+print(response["choices"][0]["message"]["content"])`,
+p:["A good prompt states role, task, audience and format","API responses are usually dictionaries and lists","Validate the response before trusting it"],
+e:[["Easy","Build a prompt","Define build_prompt(topic) returning: Explain {topic} with one example. Print build_prompt(\"lists\").","# define build_prompt(topic)\n","Return an f-string, then print the call.",`def build_prompt(topic):
+    return f"Explain {topic} with one example."
+
+print(build_prompt("lists"))`,"Explain lists with one example."],
+["Medium","Read a response","response = {\"choices\": [{\"message\": {\"content\": \"Functions reuse code.\"}}]}. Print the content text.","response = {\"choices\": [{\"message\": {\"content\": \"Functions reuse code.\"}}]}\n# print content\n","response[\"choices\"][0][\"message\"][\"content\"]",`response = {"choices": [{"message": {"content": "Functions reuse code."}}]}
+print(response["choices"][0]["message"]["content"])`,"Functions reuse code."],
+["Hard","Safe AI answer","Define safe_answer(response) returning the content, or \"No answer\" if choices is empty. Print safe_answer({\"choices\": []}) and safe_answer with content \"Keep practising.\"","# define safe_answer(response)\n","Check response.get(\"choices\") before indexing.",`def safe_answer(response):
+    choices = response.get("choices", [])
+    if not choices:
+        return "No answer"
+    return choices[0]["message"]["content"]
+
+print(safe_answer({"choices": []}))
+print(safe_answer({"choices": [{"message": {"content": "Keep practising."}}]}))`,"No answer\nKeep practising."]],
+q:["What makes a prompt stronger?",["Being vague","Stating task, audience and output format","Using capital letters only","Repeating the same word"],1]},
+86:{s:"An AI-assisted app combines normal program logic with an AI feature: the app validates input, builds a prompt, checks the answer and saves history. We simulate the AI part safely.",u:"AI والی ایپ میں عام پروگرام منطق کے ساتھ AI سہولت شامل ہوتی ہے: ان پٹ کی جانچ، prompt، جواب کی تصدیق اور تاریخ محفوظ کرنا۔ یہاں AI حصہ فرضی ہے۔",v:0,
+ex:`def fake_ai(question):
+    if "loop" in question.lower():
+        return "Use a for loop to repeat actions."
+    return "Ask about a Python topic."
+
+history = []
+answer = fake_ai("How do I use a loop?")
+history.append(answer)
+print(answer)
+print("Saved:", len(history))`,
+p:["Keep AI behind a function so it can be replaced later","Save conversation history as structured data","Handle empty or unclear questions politely"],
+e:[["Easy","Study helper","Define fake_ai(question): if \"list\" is in the lower-cased question return \"A list stores ordered items.\", else return \"Try another topic.\". Print fake_ai(\"What is a list?\").","# define fake_ai(question)\n","Check \"list\" in question.lower().",`def fake_ai(question):
+    if "list" in question.lower():
+        return "A list stores ordered items."
+    return "Try another topic."
+
+print(fake_ai("What is a list?"))`,"A list stores ordered items."],
+["Medium","Save history","history = []. Append two answers \"Loops repeat.\" and \"Lists store items.\" as dicts with question/answer keys, then print len(history): 2","history = []\n# append two records\n","Append {\"question\": ..., \"answer\": ...} twice.",`history = []
+history.append({"question": "Loops?", "answer": "Loops repeat."})
+history.append({"question": "Lists?", "answer": "Lists store items."})
+print(len(history))`,"2"],
+["Hard","Quiz generator","Define make_quiz(topic) returning a dict with topic and question \"What is a {topic}?\" and answer \"A Python concept.\". Print make_quiz(\"function\")[\"question\"].","# define make_quiz(topic)\n","Return a dictionary, then read its question key.",`def make_quiz(topic):
+    return {"topic": topic, "question": f"What is a {topic}?", "answer": "A Python concept."}
+
+print(make_quiz("function")["question"])`,"What is a function?"]],
+q:["Why put the AI call inside its own function?",["To hide errors","So it can be tested and replaced easily","To make code longer","To avoid functions"],1]},
+87:{s:"Git tracks code history and GitHub shares it. The daily workflow is: check status, add files, commit with a clear message, then push. Small commits tell a clear story.",u:"Git کوڈ کی تاریخ محفوظ کرتا ہے اور GitHub اسے بانٹتا ہے۔ روزانہ کا طریقہ: status دیکھیں، فائلیں add کریں، واضح پیغام کے ساتھ commit کریں، پھر push کریں۔",v:0,
+ex:`steps = ["git status", "git add .", "git commit -m \\"Add lesson\\"", "git push"]
+for i, step in enumerate(steps, 1):
+    print(f"{i}. {step}")`,
+p:["Commit small, working changes with clear messages","Never commit passwords, keys or private data","A branch lets you build a feature safely"],
+e:[["Easy","Workflow steps","steps = [\"status\", \"add\", \"commit\", \"push\"]. Print them numbered: 1. status ... 4. push","steps = [\"status\", \"add\", \"commit\", \"push\"]\n# numbered print\n","enumerate(steps, 1) with an f-string.",`steps = ["status", "add", "commit", "push"]
+for i, step in enumerate(steps, 1):
+    print(f"{i}. {step}")`,"1. status\n2. add\n3. commit\n4. push"],
+["Medium","Commit list","commits = [\"Add Day 81\", \"Fix quiz\", \"Add graphs\"]. Print the count, then the latest commit: 3 / Latest: Add graphs","commits = [\"Add Day 81\", \"Fix quiz\", \"Add graphs\"]\n# count and latest\n","len(commits) and commits[-1].",`commits = ["Add Day 81", "Fix quiz", "Add graphs"]
+print(len(commits))
+print(f"Latest: {commits[-1]}")`,"3\nLatest: Add graphs"],
+["Hard","Release notes","commits = [\"Add polls\", \"Fix login\", \"Add graphs\"]. Print \"Release notes:\" then each commit as \"- {commit}\".","commits = [\"Add polls\", \"Fix login\", \"Add graphs\"]\n# print release notes\n","Print the heading, then loop with f\"- {commit}\".",`commits = ["Add polls", "Fix login", "Add graphs"]
+print("Release notes:")
+for commit in commits:
+    print(f"- {commit}")`,"Release notes:\n- Add polls\n- Fix login\n- Add graphs"]],
+q:["What should a commit message do?",["Be empty","Clearly describe the change","Contain your password","Be one random word"],1]},
+88:{s:"Deployment shares your app with the world: test it, check required files, set environment variables, publish, then verify the live link. A checklist prevents missed steps.",u:"Deployment ایپ کو دنیا کے لیے شائع کرنا ہے: جانچ، ضروری فائلیں، ترتیبات، اشاعت اور پھر live لنک کی تصدیق۔ چیک لسٹ غلطی سے بچاتی ہے۔",v:0,
+ex:`checks = {"tests": True, "readme": True, "live_link": True}
+for name, ok in checks.items():
+    print(name, "OK" if ok else "MISSING")
+print("READY" if all(checks.values()) else "NOT READY")`,
+p:["Test before deploying, verify after deploying","Keep secrets in environment variables on the host","A README and live link make sharing professional"],
+e:[["Easy","Deploy checklist","items = [\"Test\", \"README\", \"Publish\", \"Verify\"]. Print each as \"[ ] Test\" etc., one per line.","items = [\"Test\", \"README\", \"Publish\", \"Verify\"]\n# print checklist\n","Loop with f\"[ ] {item}\".",`items = ["Test", "README", "Publish", "Verify"]
+for item in items:
+    print(f"[ ] {item}")`,"[ ] Test\n[ ] README\n[ ] Publish\n[ ] Verify"],
+["Medium","Ready check","checks = {\"tests\": True, \"readme\": True, \"secrets_safe\": True}. Print READY if all values are True, else NOT READY.","checks = {\"tests\": True, \"readme\": True, \"secrets_safe\": True}\n# decide\n","all(checks.values())",`checks = {"tests": True, "readme": True, "secrets_safe": True}
+print("READY" if all(checks.values()) else "NOT READY")`,"READY"],
+["Hard","Missing items","checks = {\"tests\": True, \"readme\": False, \"live_link\": False}. Print missing names joined by ', ': readme, live_link","checks = {\"tests\": True, \"readme\": False, \"live_link\": False}\n# find missing\n","Comprehension: [name for name, ok in checks.items() if not ok]",`checks = {"tests": True, "readme": False, "live_link": False}
+missing = [name for name, ok in checks.items() if not ok]
+print(", ".join(missing))`,"readme, live_link"]],
+q:["After deploying, what must you always do?",["Delete the code","Verify the live app works","Share your password","Skip testing"],1]},
+89:{s:"A polished portfolio project has a clear README, a live link, screenshots, honest features and a short report of what you built and learned. Presentation earns trust.",u:"اچھی پورٹ فولیو پروجیکٹ میں واضح README، live لنک، تصاویر، سچی خصوصیات اور سیکھنے کی رپورٹ ہوتی ہے۔ اچھی پیشکش اعتماد پیدا کرتی ہے۔",v:0,
+ex:`project = {"name": "Py-Aura", "days": 90, "problems": 1080}
+print(f"# {project['name']}")
+print(f"{project['days']} days • {project['problems']} problems")`,
+p:["Lead with what the project does and who it helps","Show real numbers you can prove","Link the live app and the code"],
+e:[["Easy","README title","name = \"Py-Aura\". Print two lines: # Py-Aura / A Python course for students.","name = \"Py-Aura\"\n# print README head\n","Two print() calls with an f-string.",`name = "Py-Aura"
+print(f"# {name}")
+print("A Python course for students.")`,"# Py-Aura\nA Python course for students."],
+["Medium","Feature list","features = [\"Videos\", \"Polls\", \"Projects\"]. Print each as \"- Videos\" etc.","features = [\"Videos\", \"Polls\", \"Projects\"]\n# print features\n","Loop with f\"- {feature}\".",`features = ["Videos", "Polls", "Projects"]
+for feature in features:
+    print(f"- {feature}")`,"- Videos\n- Polls\n- Projects"],
+["Hard","Portfolio report","projects = [{\"name\": \"Py-Aura\", \"stars\": 12}, {\"name\": \"QuizForge\", \"stars\": 5}, {\"name\": \"Hisab\", \"stars\": 8}]. Print the top project name and total stars: Top: Py-Aura / Total stars: 25","projects = [{\"name\": \"Py-Aura\", \"stars\": 12}, {\"name\": \"QuizForge\", \"stars\": 5}, {\"name\": \"Hisab\", \"stars\": 8}]\n# report\n","max with key=lambda p: p[\"stars\"], sum of stars.",`projects = [{"name": "Py-Aura", "stars": 12}, {"name": "QuizForge", "stars": 5}, {"name": "Hisab", "stars": 8}]
+top = max(projects, key=lambda p: p["stars"])
+print(f"Top: {top['name']}")
+print(f"Total stars: {sum(p['stars'] for p in projects)}")`,"Top: Py-Aura\nTotal stars: 25"]],
+q:["What should a portfolio README show first?",["Your password","What the project does and the live link","Random code","Only emojis"],1]},
+90:{s:"The final advanced capstone combines automation, configuration, logging, AI simulation, Git workflow, deployment checks and portfolio reporting into one complete, honest application.",u:"آخری بڑا پروجیکٹ آٹومیشن، ترتیبات، لاگنگ، AI فرضی جواب، Git، deployment جانچ اور پورٹ فولیو رپورٹ کو ایک مکمل ایپ میں جوڑتا ہے۔",v:0,
+ex:`report = {"days": 90, "problems": 1080, "projects": 18}
+print("Py-Aura Advanced complete")
+for key, value in report.items():
+    print(f"{key}: {value}")`,
+p:["Combine small tested functions into one app","Log progress and handle errors honestly","Finish with a report you can show in your portfolio"],
+e:[["Easy","Final summary","days = 90, problems = 1080. Print: Completed 90 days and 1080 problems.","days = 90\nproblems = 1080\n# print summary\n","One f-string print.",`days = 90
+problems = 1080
+print(f"Completed {days} days and {problems} problems.")`,"Completed 90 days and 1080 problems."],
+["Medium","Capstone pipeline","tasks = [\"automate\", \"log\", \"deploy\", \"report\"]. Print each as \"Done: automate\" etc., then print Total: 4.","tasks = [\"automate\", \"log\", \"deploy\", \"report\"]\n# run pipeline\n","Loop, then print len(tasks).",`tasks = ["automate", "log", "deploy", "report"]
+for task in tasks:
+    print(f"Done: {task}")
+print(f"Total: {len(tasks)}")`,"Done: automate\nDone: log\nDone: deploy\nDone: report\nTotal: 4"],
+["Hard","Advanced capstone app","Define grade(score) returning Distinction (90+), Pass (50+) or Retry. scores = [95, 72, 40]. Print each grade on its own line, then the average rounded to 1 decimal: Average: 69.0","# define grade(score)\nscores = [95, 72, 40]\n","if/elif in grade, loop scores, round average.",`def grade(score):
+    if score >= 90:
+        return "Distinction"
+    elif score >= 50:
+        return "Pass"
+    return "Retry"
+
+scores = [95, 72, 40]
+for score in scores:
+    print(grade(score))
+print(f"Average: {round(sum(scores) / len(scores), 1)}")`,"Distinction\nPass\nRetry\nAverage: 69.0"]],
+q:["What is the strongest final capstone?",["Copied code with no explanation","A complete working app with a clear report","The longest file","An app that only prints Hello"],1]}
+});
