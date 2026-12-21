@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Py-Aura — 60-Day Python Course with Videos, Problems & Solutions | Urdu + English</title>
-  <meta name="description" content="Py-Aura is a free 60-day Python course in three levels — Py-Aura for Beginners, Intermediate and Advanced: Urdu video lessons, 12 problems a day, lesson polls, mini projects, graphs and locked sequential lessons." />
-  <meta property="og:title" content="Py-Aura — Learn Python in 60 Days" />
+  <title>Py-Aura — 90-Day Python Course with Videos, Problems & Solutions | Urdu + English</title>
+  <meta name="description" content="Py-Aura is a free 90-day Python course in three levels — Py-Aura for Beginners, Intermediate and Advanced: Urdu video lessons, 12 problems a day, lesson polls, mini projects, graphs and locked sequential lessons." />
+  <meta property="og:title" content="Py-Aura — Learn Python in 90 Days" />
   <meta property="og:description" content="Watch the video, solve the problem, run real Python in your browser. Urdu + English, free for students." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/preview.png" />
@@ -23,13 +23,13 @@
       <img class="brand-logo-img" src="assets/py-aura-logo.svg" alt="Py-Aura logo" />
       <span class="brand-text">
         <span class="brand-name">Py-Aura</span>
-        <span class="brand-sub">60-Day Python • Urdu + English</span>
+        <span class="brand-sub">90-Day Python • Urdu + English</span>
       </span>
     </button>
 
     <nav class="nav-links" aria-label="Main">
       <button class="nav-btn active" data-view="view-dashboard" onclick="switchView('view-dashboard')">Dashboard</button>
-      <button class="nav-btn" data-view="view-roadmap" onclick="switchView('view-roadmap')">60-Day Roadmap</button>
+      <button class="nav-btn" data-view="view-roadmap" onclick="switchView('view-roadmap')">90-Day Roadmap</button>
       <button class="nav-btn" data-view="view-lesson" onclick="switchView('view-lesson')">Daily Lesson</button>
       <button class="nav-btn" data-view="view-playground" onclick="switchView('view-playground')">Playground</button>
       <button class="nav-btn" data-view="view-analytics" onclick="switchView('view-analytics')">Progress &amp; Badges</button>
@@ -51,10 +51,10 @@
         <div>
           <div class="badge-live">● VIDEO + PROBLEM + SOLVE — ہر دن ویڈیو، مسئلہ اور حل</div>
           <h2>Watch. Solve. Build with Python.</h2>
-          <p>A free 60-day Python course for students. Every day: watch the Urdu video segment, understand the example, solve 12 problems in 3 parts in the built-in Python IDE, and pass the quiz. <span class="urdu" dir="rtl">ویڈیو دیکھیں، مسئلہ خود حل کریں، پھر حل سے ملائیں۔</span></p>
+          <p>A free 90-day Python course for students. Every day: watch the Urdu video segment, understand the example, solve 12 problems in 3 parts in the built-in Python IDE, and pass the quiz. <span class="urdu" dir="rtl">ویڈیو دیکھیں، مسئلہ خود حل کریں، پھر حل سے ملائیں۔</span></p>
           <div class="hero-actions">
             <button class="btn-primary" id="heroContinueBtn">Continue Day 01 Lesson</button>
-            <button class="btn-secondary" onclick="switchView('view-roadmap')">Explore 60-Day Syllabus</button>
+            <button class="btn-secondary" onclick="switchView('view-roadmap')">Explore 90-Day Syllabus</button>
           </div>
           <ol class="how-it-works">
             <li><strong>1. Watch</strong> the video segment</li>
@@ -67,9 +67,9 @@
       </div>
 
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value" id="statDaysCompleted">0 / 60</div><div class="stat-label">Days Completed</div></div>
+        <div class="stat-card"><div class="stat-value" id="statDaysCompleted">0 / 90</div><div class="stat-label">Days Completed</div></div>
         <div class="stat-card"><div class="stat-value" id="statCourseProgress">0%</div><div class="stat-label">Course Progress</div></div>
-        <div class="stat-card"><div class="stat-value" id="statExercisesPassed">0 / 720</div><div class="stat-label">Problems Solved</div></div>
+        <div class="stat-card"><div class="stat-value" id="statExercisesPassed">0 / 1080</div><div class="stat-label">Problems Solved</div></div>
         <div class="stat-card"><div class="stat-value" id="statTotalXp">0</div><div class="stat-label">Total XP Earned</div></div>
       </div>
 
@@ -113,14 +113,14 @@
     <!-- ROADMAP -->
     <section id="view-roadmap" class="view-section">
       <div class="section-head">
-        <h2>60-Day Learning Roadmap</h2>
+        <h2>90-Day Learning Roadmap</h2>
         <p class="muted">Select any day to open its video, lesson, problems and IDE. <span class="urdu" dir="rtl">کسی بھی دن پر کلک کریں۔</span></p>
       </div>
       <div class="level-tabs" id="levelTabs" role="group" aria-label="Course level">
         <button class="btn-secondary small level-tab active-lang" data-level="all">All levels</button>
-        <button class="btn-secondary small level-tab" data-level="1">Py-Aura for Beginners (Days 1–20)</button>
-        <button class="btn-secondary small level-tab" data-level="2">Py-Aura for Intermediate (Days 21–40)</button>
-        <button class="btn-secondary small level-tab" data-level="3">Py-Aura for Advanced (Days 41–60)</button>
+        <button class="btn-secondary small level-tab" data-level="1">Py-Aura for Beginners (Days 1–30)</button>
+        <button class="btn-secondary small level-tab" data-level="2">Py-Aura for Intermediate (Days 31–60)</button>
+        <button class="btn-secondary small level-tab" data-level="3">Py-Aura for Advanced (Days 61–90)</button>
       </div>
       <div class="roadmap-tools">
         <input type="search" id="roadmapSearch" placeholder="Search lessons… e.g. loops, dictionary, OOP" aria-label="Search lessons" />
@@ -318,9 +318,9 @@ for day in range(1, 4):
         </div>
       </div>
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-value" id="analyticsDays">0 / 60</div><div class="stat-label">Completed Days</div></div>
-        <div class="stat-card"><div class="stat-value" id="analyticsExercises">0 / 720</div><div class="stat-label">Problems Solved</div></div>
-        <div class="stat-card"><div class="stat-value" id="analyticsQuizzes">0 / 60</div><div class="stat-label">Quizzes Passed</div></div>
+        <div class="stat-card"><div class="stat-value" id="analyticsDays">0 / 90</div><div class="stat-label">Completed Days</div></div>
+        <div class="stat-card"><div class="stat-value" id="analyticsExercises">0 / 1080</div><div class="stat-label">Problems Solved</div></div>
+        <div class="stat-card"><div class="stat-value" id="analyticsQuizzes">0 / 90</div><div class="stat-label">Quizzes Passed</div></div>
         <div class="stat-card"><div class="stat-value" id="analyticsXp">0</div><div class="stat-label">Total XP • <span id="analyticsStreak">0 day streak</span></div></div>
       </div>
       <div class="panel">
@@ -349,7 +349,7 @@ for day in range(1, 4):
         <h2>Certificate of Completion</h2>
         <p class="cert-muted">This certifies that</p>
         <div class="cert-name" id="certDisplayName">Python Learner</div>
-        <p class="cert-body">has completed the <strong>60-Day Python Course</strong> on Py-Aura — 60 video lessons, 720 checked problems, 60 lesson polls, 12 mini projects, quizzes covering Python fundamentals, logic, data structures, functions, OOP, files, JSON and APIs.</p>
+        <p class="cert-body">has completed the <strong>90-Day Python Course</strong> on Py-Aura — 90 video lessons, 1080 checked problems, 90 lesson polls, 18 mini projects, quizzes covering Python fundamentals, logic, data structures, functions, OOP, files, JSON and APIs.</p>
         <p id="certStatsSummary" class="cert-stats"></p>
         <p id="certDate" class="cert-muted small"></p>
         <p class="cert-disclaimer">Py-Aura completion certificate issued by the Py-Aura learning project. It records course completion on this platform and is not an accredited academic qualification.</p>
