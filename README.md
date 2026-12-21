@@ -20,6 +20,7 @@ Py-Aura (formerly PyMaster) is a free, interactive 90-day Python learning app bu
 - **Mini project every 5 days:** 12 checked projects combining the previous lessons.
 - **Sequential unlocking:** the next lesson stays locked until the current day is completed (at least 9/12 problems with at least 2 in each part, quiz, poll, and the mini project on project days).
 - **Performance graphs:** progress by level and phase, problems by part, and last-14-days activity.
+- **Modern app pattern:** installable PWA with offline app shell, student registration, bridge previews between levels, share buttons (WhatsApp/LinkedIn), performance graphs, badges, streaks and progress export/import.
 - **Daily reminder:** set a fixed time; open a ready WhatsApp reminder message, download a daily calendar reminder, or enable a browser notification while the app is open. (A static website cannot auto-send WhatsApp in the background; that needs WhatsApp Business API or a connected Muse WhatsApp chat.)
 - **In-browser Python IDE** powered by Pyodide (WebAssembly): real Python 3, line numbers, Tab support, `input()` support via an Input box, friendly error explanations in Roman Urdu, copy and download `.py`.
 - **Drafts auto-saved** per problem, so a refresh never loses student work.

@@ -9,6 +9,13 @@
   <meta property="og:description" content="Watch the video, solve the problem, run real Python in your browser. Urdu + English, free for students." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="assets/preview.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0891b2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Py-Aura" />
+  <link rel="canonical" href="https://mwaseem121.github.io/py-aura-60-days/" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"Py-Aura — 90-Day Python Course","description":"Py-Aura for Beginners, Intermediate and Advanced (30 days each). Urdu + English video lessons, 1080 checked problems, lesson polls and mini projects.","provider":{"@type":"Person","name":"Waseem Mukhtar"},"url":"https://mwaseem121.github.io/py-aura-60-days/","isAccessibleForFree":true}</script>
   <link rel="icon" type="image/svg+xml" href="assets/py-aura-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,6 +85,32 @@
         <div id="dashboardMilestones"></div>
       </div>
 
+      <div class="panel" id="registrationPanel">
+        <h3>Student Registration — طالب علم رجسٹریشن</h3>
+        <p class="muted small">Register once at the start so your name appears on your certificate and your teacher can count learners. Your details stay in this browser unless a registration server is connected.</p>
+        <div class="reminder-tools">
+          <label>Full name <input type="text" id="regName" placeholder="e.g. Ali Ahmad" autocomplete="name" /></label>
+          <label>Email or WhatsApp <input type="text" id="regContact" placeholder="email or 92300..." autocomplete="email" /></label>
+          <label>City <input type="text" id="regCity" placeholder="e.g. Multan" /></label>
+          <label>Starting level
+            <select id="regLevel">
+              <option>Py-Aura for Beginners</option>
+              <option>Py-Aura for Intermediate Learners</option>
+              <option>Py-Aura for Advanced Learners</option>
+            </select>
+          </label>
+          <button class="btn-primary" id="registerBtn">Register &amp; Start</button>
+          <button class="btn-secondary" id="exportRegBtn">Export my registration (CSV)</button>
+        </div>
+        <p class="muted small" id="regStatus" role="status"></p>
+        <div class="reminder-tools">
+          <button class="btn-secondary" id="installAppBtn" hidden>Install Py-Aura app</button>
+          <button class="btn-secondary" id="shareAppBtn">Share Py-Aura</button>
+          <button class="btn-secondary" id="shareWhatsAppBtn">Share on WhatsApp</button>
+          <button class="btn-secondary" id="shareLinkedInBtn">Share on LinkedIn</button>
+        </div>
+      </div>
+
       <div class="panel">
         <h3>Three Levels — تین درجے</h3>
         <p class="muted small">One app, three levels with different structure. Complete a level to unlock the next — اگلا سبق پچھلا مکمل کرنے پر کھلے گا۔</p>
@@ -144,6 +177,7 @@
       </div>
 
       <div class="level-banner" id="levelBanner"></div>
+      <div class="level-banner bridge-banner" id="bridgeBanner" hidden></div>
       <div class="panel video-panel">
         <div class="video-head">
           <h3>▶ Watch — ویڈیو دیکھیں</h3>
