@@ -968,7 +968,7 @@ function renderProject(lesson) {
 // ----- Daily reminder (WhatsApp / calendar / browser) -----
 function reminderMessage() {
   const day = nextIncompleteDay();
-  return `Assalamu alaikum! Py-Aura reminder: today complete Day ${day} — ${SYLLABUS_TITLES[day - 1]}. Watch the video, solve the problems, vote in the poll. https://mwaseem121.github.io/py-aura-60-days/`;
+  return `Assalamu alaikum! Py-Aura reminder: today complete Day ${day} — ${SYLLABUS_TITLES[day - 1]}. Watch the video, solve the problems, vote in the poll. https://mwaseem121.github.io/py-aura-90-days/`;
 }
 function setupReminder() {
   const timeInput = document.getElementById("reminderTime");
@@ -1142,7 +1142,7 @@ function setupShare() {
   const shareBtn = document.getElementById("shareAppBtn");
   if (!shareBtn || shareBtn.dataset.ready) return;
   shareBtn.dataset.ready = "1";
-  const url = "https://mwaseem121.github.io/py-aura-60-days/";
+  const url = "https://mwaseem121.github.io/py-aura-90-days/";
   const text = "Py-Aura — free 90-day Python course (Beginners / Intermediate / Advanced, 30 days each) with Urdu videos, 1080 problems and mini projects.";
   document.getElementById("installAppBtn").onclick = async () => {
     if (!deferredInstallPrompt) return;
